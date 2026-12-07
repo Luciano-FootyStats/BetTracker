@@ -292,6 +292,122 @@
     transform: rotate(180deg);
   }
 
+  .kpi-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .balance-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--emerald-dim);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: var(--emerald-bright);
+    white-space: nowrap;
+  }
+
+  .balance-pill.neg {
+    background: var(--red-dim);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .bankroll-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .bankroll-actions button {
+    padding: 9px 6px;
+    font-size: 11px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .tx-wrap {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .tx-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 2px;
+  }
+
+  .tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .tx-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .tx-note {
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tx-date {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .tx-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .tx-amount {
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .tx-del {
+    padding: 5px 7px;
+    border-radius: 7px;
+    background: var(--red-dim);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    font-size: 11px;
+  }
+
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1082,33 +1198,52 @@
       <button type="button" class="kpi-header" onclick="BT.toggleKpi()">
         <span class="kpi-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-          <span>Riepilogo Bankroll &amp; Schedine</span>
+          <span>Riepilogo Bankroll &amp; Conto</span>
         </span>
-        <span id="kpiChevron" class="kpi-chevron">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <span class="kpi-header-right">
+          <span id="headerBalanceBadge" class="balance-pill">Saldo: €0,00</span>
+          <span id="kpiChevron" class="kpi-chevron">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </span>
         </span>
       </button>
 
-      <div id="kpiGrid" class="kpi-grid hidden">
-        <div class="kpi-box">
-          <span class="kpi-label">Puntato Totale</span>
-          <span id="kpiStaked" class="kpi-val">€0,00</span>
-          <span id="kpiSlipsCount" class="kpi-sub">0 schedine</span>
+      <div id="kpiPanel" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Saldo Disponibile</span>
+            <span id="kpiBalance" class="kpi-val text-emerald">€0,00</span>
+            <span id="kpiBalanceSub" class="kpi-sub">Conto attivo</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Capitale Versato</span>
+            <span id="kpiNetCapital" class="kpi-val">€0,00</span>
+            <span id="kpiCapitalDetail" class="kpi-sub">Init €0 | +€0 | -€0</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">In Gioco / Potenz.</span>
+            <span id="kpiActivePotential" class="kpi-val text-emerald">€0,00</span>
+            <span id="kpiActiveStaked" class="kpi-sub">€0,00 puntati (0)</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Profitto &amp; ROI</span>
+            <span id="kpiProfit" class="kpi-val">€0,00</span>
+            <span id="kpiRoi" class="kpi-sub">0.0% ROI</span>
+          </div>
         </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Potenziale Attivo</span>
-          <span id="kpiActivePotential" class="kpi-val text-emerald">€0,00</span>
-          <span id="kpiActiveCount" class="kpi-sub text-emerald">0 in corso</span>
+
+        <div class="bankroll-actions">
+          <button type="button" class="btn-secondary" onclick="BT.openBudgetModal()">🎯 Budget Iniziale</button>
+          <button type="button" class="btn-primary" style="box-shadow:none;" onclick="BT.openTxModal('deposit')">➕ Ricarica</button>
+          <button type="button" class="btn-amber" onclick="BT.openTxModal('withdrawal')">➖ Prelievo</button>
         </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Vinto / Cash Out</span>
-          <span id="kpiReturned" class="kpi-val text-emerald">€0,00</span>
-          <span class="kpi-sub">Incassi chiusi</span>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Profitto &amp; ROI</span>
-          <span id="kpiProfit" class="kpi-val">€0,00</span>
-          <span id="kpiRoi" class="kpi-sub">0.0% ROI</span>
+
+        <div class="tx-wrap">
+          <button type="button" class="tx-toggle" onclick="BT.toggleTxList()">
+            <span id="txToggleLabel">📋 Movimenti Conto (0)</span>
+            <span id="txToggleArrow">▼</span>
+          </button>
+          <div id="txListContainer" class="tx-list hidden"></div>
         </div>
       </div>
     </section>
@@ -1320,7 +1455,7 @@
       <p style="margin:0;font-size:12px;color:var(--text-muted);">Tutti i dati restano salvati nel browser di questo dispositivo. Esporta un backup JSON quando vuoi metterli al sicuro.</p>
       <div style="display:flex;flex-direction:column;gap:9px;">
         <button type="button" class="btn-secondary" style="justify-content:space-between;padding:12px;" onclick="BT.exportJson()">
-          <span>⬇️ Esporta Backup JSON</span>
+          <span>⬇️ Esporta Backup JSON (Schedine + Conto)</span>
           <span class="text-emerald">JSON</span>
         </button>
         <label class="btn-secondary" style="justify-content:space-between;padding:12px;cursor:pointer;">
@@ -1328,11 +1463,67 @@
           <span class="text-sky">CARICA</span>
           <input type="file" accept=".json,application/json" style="display:none;" onchange="BT.importJson(event)">
         </label>
+        <button type="button" class="btn-secondary" style="justify-content:space-between;padding:12px;" onclick="BT.downloadHtml()">
+          <span>💾 Scarica file index.html</span>
+          <span class="text-amber">HTML</span>
+        </button>
         <button type="button" class="btn-danger" style="justify-content:space-between;padding:12px;" onclick="BT.askResetAll()">
           <span>🗑️ Svuota tutte le schedine</span>
           <span>RESET</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUDGET INIZIALE -->
+  <div id="budgetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:390px;">
+      <div class="modal-head">
+        <h2 class="modal-title">🎯 Budget di Partenza</h2>
+        <button type="button" class="btn-icon" onclick="BT.closeModal('budgetModal')" aria-label="Chiudi">✕</button>
+      </div>
+      <form style="display:flex;flex-direction:column;gap:12px;" onsubmit="BT.saveBudget(event)">
+        <p style="margin:0;font-size:12px;color:var(--text-muted);">Imposta il saldo iniziale del tuo conto scommesse prima di ricariche, prelievi e giocate.</p>
+        <div class="form-group">
+          <label class="form-label" for="inpStartingBudget">Budget Iniziale (€) *</label>
+          <input id="inpStartingBudget" class="form-control" type="number" step="0.01" min="0" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="BT.closeModal('budgetModal')">Annulla</button>
+          <button type="submit" class="btn-primary">Salva Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RICARICA / PRELIEVO CONTO -->
+  <div id="txModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:410px;">
+      <div class="modal-head">
+        <h2 id="txModalTitle" class="modal-title">➕ Ricarica Conto</h2>
+        <button type="button" class="btn-icon" onclick="BT.closeModal('txModal')" aria-label="Chiudi">✕</button>
+      </div>
+      <form style="display:flex;flex-direction:column;gap:11px;" onsubmit="BT.saveTx(event)">
+        <input type="hidden" id="inpTxType" value="deposit">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="inpTxAmount">Importo (€) *</label>
+            <input id="inpTxAmount" class="form-control" type="number" step="0.01" min="0.01" required placeholder="50.00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inpTxDate">Data *</label>
+            <input id="inpTxDate" class="form-control" type="date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inpTxNote">Nota (opzionale)</label>
+          <input id="inpTxNote" class="form-control" type="text" placeholder="Es. Ricarica bet365">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="BT.closeModal('txModal')">Annulla</button>
+          <button type="submit" id="btnSaveTx" class="btn-primary">Registra</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1359,6 +1550,7 @@
   // 1. SAFE LOCALSTORAGE LAYER + AUTO-MIGRATION
   // =========================================================================
   var PRIMARY_KEY = 'bettracker_pro_tickets';
+  var BANKROLL_KEY = 'bettracker_pro_bankroll';
   var PREFS_KEY = 'bettracker_pro_prefs';
   var LEGACY_KEYS = [
     'bettracker_tickets',
@@ -1572,7 +1764,7 @@
     var allKeys = safeListKeys();
     for (var i = 0; i < allKeys.length; i++) {
       var k = allKeys[i];
-      if (k !== PRIMARY_KEY && k !== PREFS_KEY && scanList.indexOf(k) === -1) scanList.push(k);
+      if (k !== PRIMARY_KEY && k !== BANKROLL_KEY && k !== PREFS_KEY && scanList.indexOf(k) === -1) scanList.push(k);
     }
 
     for (var j = 0; j < scanList.length; j++) {
@@ -1750,6 +1942,7 @@
   // =========================================================================
   var state = {
     slips: [],
+    bankroll: { startingBudget: 0, transactions: [] },
     section: 'active',       // 'active' | 'history'
     activeView: 'timeline',  // 'timeline' | 'slips'
     statusFilter: 'all',     // 'all' | 'pending' | 'live'
@@ -1757,8 +1950,27 @@
     search: '',
     hideSettled: false,
     kpiOpen: false,          // Inizia chiuso per risparmiare spazio verticale su mobile
+    txListOpen: false,
     expandedSlips: {}
   };
+
+  function loadBankroll() {
+    var raw = safeGet(BANKROLL_KEY);
+    if (!raw) return;
+    try {
+      var b = JSON.parse(raw);
+      if (b && typeof b === 'object') {
+        state.bankroll.startingBudget = Number(b.startingBudget) || 0;
+        state.bankroll.transactions = Array.isArray(b.transactions) ? b.transactions : [];
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function saveBankroll() {
+    safeSet(BANKROLL_KEY, JSON.stringify(state.bankroll));
+  }
 
   function loadPrefs() {
     var raw = safeGet(PREFS_KEY);
@@ -1854,16 +2066,17 @@
   }
 
   function renderKpi() {
-    document.getElementById('kpiGrid').classList.toggle('hidden', !state.kpiOpen);
+    document.getElementById('kpiPanel').classList.toggle('hidden', !state.kpiOpen);
     document.getElementById('kpiChevron').classList.toggle('open', state.kpiOpen);
 
-    var totalStaked = 0, activePotential = 0, activeCount = 0, returned = 0, settledStaked = 0;
+    var totalStaked = 0, activeStaked = 0, activePotential = 0, activeCount = 0, returned = 0, settledStaked = 0;
     for (var i = 0; i < state.slips.length; i++) {
       var sl = state.slips[i];
       var m = computeSlipMetrics(sl);
       totalStaked += sl.stake;
       if (!m.isHistory) {
         activeCount++;
+        activeStaked += sl.stake;
         activePotential += m.potentialWin;
       } else {
         returned += m.realizedReturn;
@@ -1871,21 +2084,80 @@
       }
     }
 
+    var startBud = Number(state.bankroll.startingBudget) || 0;
+    var txs = state.bankroll.transactions || [];
+    var totalDeposits = 0, totalWithdrawals = 0;
+    for (var t = 0; t < txs.length; t++) {
+      var amt = Number(txs[t].amount) || 0;
+      if (txs[t].type === 'deposit') totalDeposits += amt;
+      else if (txs[t].type === 'withdrawal') totalWithdrawals += amt;
+    }
+
+    var netCapital = startBud + totalDeposits - totalWithdrawals;
+    var availableBalance = netCapital - totalStaked + returned;
     var net = returned - settledStaked;
     var roi = settledStaked > 0 ? (net / settledStaked) * 100 : 0;
 
-    document.getElementById('kpiStaked').textContent = fmtEur(totalStaked);
-    document.getElementById('kpiSlipsCount').textContent = state.slips.length + (state.slips.length === 1 ? ' schedina' : ' schedine');
-    document.getElementById('kpiActivePotential').textContent = fmtEur(activePotential);
-    document.getElementById('kpiActiveCount').textContent = activeCount + ' in corso';
-    document.getElementById('kpiReturned').textContent = fmtEur(returned);
+    // Badge saldo sempre visibile nell'intestazione chiusa
+    var hdrBadge = document.getElementById('headerBalanceBadge');
+    hdrBadge.textContent = 'Saldo: ' + fmtEur(availableBalance);
+    hdrBadge.className = 'balance-pill' + (availableBalance < 0 ? ' neg' : '');
 
+    // KPI 1: Saldo Disponibile Conto
+    var balEl = document.getElementById('kpiBalance');
+    balEl.textContent = fmtEur(availableBalance);
+    balEl.className = 'kpi-val ' + (availableBalance < 0 ? 'text-red' : 'text-emerald');
+    document.getElementById('kpiBalanceSub').textContent = state.slips.length + (state.slips.length === 1 ? ' schedina' : ' schedine') + ' · Incassi ' + fmtEur(returned);
+
+    // KPI 2: Capitale Versato Netto
+    document.getElementById('kpiNetCapital').textContent = fmtEur(netCapital);
+    document.getElementById('kpiCapitalDetail').textContent =
+      'Init ' + fmtEur(startBud) + ' | +' + fmtEur(totalDeposits) + ' | -' + fmtEur(totalWithdrawals);
+
+    // KPI 3: In Gioco / Potenziale
+    document.getElementById('kpiActivePotential').textContent = fmtEur(activePotential);
+    document.getElementById('kpiActiveStaked').textContent = fmtEur(activeStaked) + ' puntati (' + activeCount + ')';
+
+    // KPI 4: Profitto Scommesse & ROI
     var profitEl = document.getElementById('kpiProfit');
     var roiEl = document.getElementById('kpiRoi');
     profitEl.textContent = (net > 0 ? '+' : '') + fmtEur(net);
     profitEl.className = 'kpi-val ' + (net > 0 ? 'text-emerald' : net < 0 ? 'text-red' : '');
     roiEl.textContent = (roi > 0 ? '+' : '') + roi.toFixed(1) + '% ROI';
     roiEl.className = 'kpi-sub ' + (roi > 0 ? 'text-emerald' : roi < 0 ? 'text-red' : '');
+
+    // Elenco movimenti ricariche/prelievi
+    document.getElementById('txToggleLabel').textContent = '📋 Movimenti Conto (' + txs.length + ')';
+    document.getElementById('txToggleArrow').textContent = state.txListOpen ? '▲' : '▼';
+    var listEl = document.getElementById('txListContainer');
+    listEl.classList.toggle('hidden', !state.txListOpen);
+
+    if (state.txListOpen) {
+      if (txs.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:8px;">Nessuna ricarica o prelievo registrato.</div>';
+      } else {
+        var sortedTx = txs.slice().sort(function (a, b) {
+          var da = String(a.date || ''), db = String(b.date || '');
+          if (da !== db) return db.localeCompare(da);
+          return String(b.id || '').localeCompare(String(a.id || ''));
+        });
+        listEl.innerHTML = sortedTx.map(function (tx) {
+          var isDep = tx.type === 'deposit';
+          var label = tx.note ? esc(tx.note) : (isDep ? 'Ricarica conto' : 'Prelievo conto');
+          return ''
+            + '<div class="tx-item">'
+            +   '<div class="tx-meta">'
+            +     '<span class="tx-note">' + (isDep ? '➕ ' : '➖ ') + label + '</span>'
+            +     '<span class="tx-date">' + esc(formatIsoToIt(tx.date) || tx.date) + '</span>'
+            +   '</div>'
+            +   '<div class="tx-right">'
+            +     '<span class="tx-amount ' + (isDep ? 'text-emerald' : 'text-amber') + '">' + (isDep ? '+' : '-') + fmtEur(tx.amount) + '</span>'
+            +     '<button type="button" class="tx-del" onclick="BT.deleteTx(\'' + esc(tx.id) + '\')" title="Elimina movimento">🗑️</button>'
+            +   '</div>'
+            + '</div>';
+        }).join('');
+      }
+    }
   }
 
   function renderMainTabs() {
@@ -2197,6 +2469,67 @@
     toggleKpi: function () {
       state.kpiOpen = !state.kpiOpen;
       renderKpi();
+    },
+
+    toggleTxList: function () {
+      state.txListOpen = !state.txListOpen;
+      renderKpi();
+    },
+
+    openBudgetModal: function () {
+      document.getElementById('inpStartingBudget').value = state.bankroll.startingBudget || 0;
+      this.openModal('budgetModal');
+    },
+
+    saveBudget: function (ev) {
+      ev.preventDefault();
+      var val = parseFloat(document.getElementById('inpStartingBudget').value);
+      state.bankroll.startingBudget = isNaN(val) || val < 0 ? 0 : val;
+      saveBankroll();
+      this.closeModal('budgetModal');
+      renderKpi();
+      showToast('🎯 Budget iniziale aggiornato: ' + fmtEur(state.bankroll.startingBudget));
+    },
+
+    openTxModal: function (type) {
+      var isDep = type === 'deposit';
+      document.getElementById('inpTxType').value = isDep ? 'deposit' : 'withdrawal';
+      document.getElementById('txModalTitle').textContent = isDep ? '➕ Ricarica Conto' : '➖ Prelievo Conto';
+      document.getElementById('inpTxAmount').value = '';
+      document.getElementById('inpTxDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('inpTxNote').value = '';
+      document.getElementById('inpTxNote').placeholder = isDep ? 'Es. Ricarica bet365' : 'Es. Prelievo su carta';
+      document.getElementById('btnSaveTx').textContent = isDep ? 'Salva Ricarica' : 'Salva Prelievo';
+      this.openModal('txModal');
+    },
+
+    saveTx: function (ev) {
+      ev.preventDefault();
+      var type = document.getElementById('inpTxType').value === 'withdrawal' ? 'withdrawal' : 'deposit';
+      var amount = parseFloat(document.getElementById('inpTxAmount').value);
+      var date = document.getElementById('inpTxDate').value || new Date().toISOString().slice(0, 10);
+      var note = document.getElementById('inpTxNote').value.trim();
+      if (isNaN(amount) || amount <= 0) return;
+
+      state.bankroll.transactions.unshift({
+        id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        type: type,
+        amount: amount,
+        date: date,
+        note: note
+      });
+      state.txListOpen = true;
+      saveBankroll();
+      this.closeModal('txModal');
+      renderKpi();
+      showToast(type === 'deposit' ? '➕ Ricarica di ' + fmtEur(amount) + ' registrata!' : '➖ Prelievo di ' + fmtEur(amount) + ' registrato!');
+    },
+
+    deleteTx: function (txId) {
+      state.bankroll.transactions = state.bankroll.transactions.filter(function (t) { return t.id !== txId; });
+      saveBankroll();
+      renderKpi();
+      showToast('🗑️ Movimento eliminato');
     },
 
     setSection: function (sec) {
@@ -2598,7 +2931,11 @@
     },
 
     exportJson: function () {
-      var payload = JSON.stringify({ exportedAt: new Date().toISOString(), tickets: state.slips }, null, 2);
+      var payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        tickets: state.slips,
+        bankroll: state.bankroll
+      }, null, 2);
       var blob = new Blob([payload], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -2611,19 +2948,40 @@
       showToast('⬇️ Backup JSON scaricato!');
     },
 
+    downloadHtml: function () {
+      var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 File index.html scaricato!');
+    },
+
     importJson: function (ev) {
       var file = ev.target.files && ev.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function (e) {
         try {
-          var rec = extractSlipsFromData(JSON.parse(e.target.result));
-          if (!rec || rec.length === 0) throw new Error('Vuoto');
-          state.slips = rec;
-          saveSlips();
+          var parsed = JSON.parse(e.target.result);
+          var rec = extractSlipsFromData(parsed);
+          if (rec && rec.length > 0) {
+            state.slips = rec;
+            saveSlips();
+          }
+          if (parsed && parsed.bankroll && typeof parsed.bankroll === 'object') {
+            state.bankroll.startingBudget = Number(parsed.bankroll.startingBudget) || 0;
+            state.bankroll.transactions = Array.isArray(parsed.bankroll.transactions) ? parsed.bankroll.transactions : [];
+            saveBankroll();
+          }
           BT.closeModal('settingsModal');
           renderAll();
-          showToast('✅ ' + rec.length + ' schedine importate!');
+          showToast('✅ Backup importato correttamente!');
         } catch (err) {
           showToast('File JSON non valido');
         }
@@ -2647,6 +3005,7 @@
   // 10. BOOTSTRAP
   // =========================================================================
   loadPrefs();
+  loadBankroll();
   state.slips = loadAndMigrateSlips();
   renderAll();
 })();
