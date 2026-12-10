@@ -12,7 +12,7 @@
 <style>
   /* =========================================================================
      BETTRACKER PRO — MOBILE-FIRST DARK EMERALD / SLATE THEME
-     Zero librerie esterne, scorrimento verticale nativo Android garantito
+     Zero librerie esterne, 100% offline / GitHub Pages, scroll Android nativo
      ========================================================================= */
   :root {
     --bg: #0b1114;
@@ -23,6 +23,8 @@
     --emerald: #10b981;
     --emerald-bright: #34d399;
     --emerald-dim: rgba(16, 185, 129, 0.14);
+    --teal: #14b8a6;
+    --teal-dim: rgba(20, 184, 166, 0.18);
     --amber: #f59e0b;
     --amber-dim: rgba(245, 158, 11, 0.16);
     --orange: #fb923c;
@@ -31,6 +33,8 @@
     --red-dim: rgba(239, 68, 68, 0.15);
     --sky: #38bdf8;
     --sky-dim: rgba(56, 189, 248, 0.15);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.16);
     --text: #e6f1ee;
     --text-muted: #94a3b8;
     --radius: 14px;
@@ -42,12 +46,8 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* CRITICAL MOBILE SCROLL FIX: mai overflow:hidden o height:100vh su html/body */
-  html {
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
+  /* CRITICAL MOBILE SCROLL FIX: mai overflow-x:hidden su html o body */
+  html, body {
     margin: 0;
     padding: 0;
     min-height: 100dvh;
@@ -59,6 +59,7 @@
     overflow-x: clip;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
+    -webkit-text-size-adjust: 100%;
   }
 
   button, input, select, textarea {
@@ -241,12 +242,12 @@
   }
 
   /* =========================================================================
-     MAIN CONTAINER (NATURAL DOCUMENT FLOW + BOTTOM PADDING)
+     MAIN CONTAINER
      ========================================================================= */
   .main-container {
     max-width: 900px;
     margin: 0 auto;
-    padding: 12px 12px 80px 12px;
+    padding: 12px 12px 84px 12px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -260,7 +261,7 @@
   }
 
   /* =========================================================================
-     COLLAPSIBLE KPI ACCORDION
+     COLLAPSIBLE KPI & BANKROLL ACCORDION
      ========================================================================= */
   .kpi-header {
     width: 100%;
@@ -449,9 +450,11 @@
   }
 
   .text-emerald { color: var(--emerald-bright); }
+  .text-teal { color: #2dd4bf; }
   .text-amber { color: #fbbf24; }
   .text-red { color: #f87171; }
   .text-sky { color: var(--sky); }
+  .text-purple { color: #c4b5fd; }
 
   /* =========================================================================
      MAIN SECTION TABS: IN CORSO / STORICO
@@ -613,7 +616,6 @@
     pointer-events: none;
   }
 
-  /* Filter pills wrapped cleanly (no horizontal scroll hijack) */
   .chip-bar {
     display: flex;
     flex-wrap: wrap;
@@ -683,7 +685,7 @@
   .match-card.st-half_won { border-left-color: var(--emerald-bright); }
   .match-card.st-push { border-left-color: #94a3b8; }
   .match-card.st-half_lost { border-left-color: var(--orange); }
-  .match-card.st-lost { border-left-color: var(--red); opacity: 0.9; }
+  .match-card.st-lost { border-left-color: var(--red); opacity: 0.92; }
 
   .match-top {
     display: flex;
@@ -746,10 +748,16 @@
     background: var(--amber-dim);
     color: #fcd34d;
     border: 1px solid rgba(245, 158, 11, 0.35);
-    max-width: 220px;
+    max-width: 225px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .slip-tag.sys {
+    background: var(--purple-dim);
+    color: #ddd6fe;
+    border-color: rgba(167, 139, 250, 0.45);
   }
 
   .market-tag {
@@ -835,7 +843,7 @@
     flex-shrink: 0;
   }
 
-  /* 7 ASIAN / STANDARD STATUS BUTTONS — FLEX WRAP (NO HORIZONTAL SCROLL) */
+  /* 7 ASIAN / STANDARD STATUS BUTTONS — FLEX WRAP (NEVER HORIZONTAL SCROLL) */
   .status-bar {
     display: flex;
     flex-wrap: wrap;
@@ -877,6 +885,7 @@
     background: linear-gradient(90deg, var(--emerald), var(--emerald-bright));
   }
 
+  .slip-stripe.partial { background: linear-gradient(90deg, var(--teal), var(--amber)); }
   .slip-stripe.lost { background: var(--red); }
   .slip-stripe.cashout { background: var(--amber); }
 
@@ -915,8 +924,10 @@
 
   .pill-active { background: var(--emerald-dim); color: var(--emerald-bright); border: 1px solid rgba(16, 185, 129, 0.35); }
   .pill-won { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid var(--emerald); }
+  .pill-partial { background: var(--teal-dim); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.5); }
   .pill-lost { background: var(--red-dim); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
   .pill-cashout { background: var(--amber-dim); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .pill-system { background: var(--purple-dim); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }
 
   .slip-metrics {
     display: grid;
@@ -929,6 +940,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 7px 9px;
+    min-width: 0;
   }
 
   .metric-mini .lbl {
@@ -944,19 +956,26 @@
     font-weight: 900;
     display: block;
     margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .metric-mini .sub {
     font-size: 10px;
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 700;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .progress-track {
     width: 100%;
     height: 6px;
     border-radius: 99px;
-    background: var(--bg);
+    background: #1a2830;
     border: 1px solid var(--border);
     overflow: hidden;
     display: flex;
@@ -975,6 +994,44 @@
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
+  }
+
+  /* =========================================================================
+     SYSTEM CONFIGURATOR PILLS (IN IMPORT & EDIT MODALS)
+     ========================================================================= */
+  .sys-box {
+    background: var(--bg);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sys-k-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sys-k-btn {
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .sys-k-btn.active {
+    background: var(--purple-dim);
+    border-color: var(--purple);
+    color: #ede9fe;
   }
 
   /* =========================================================================
@@ -1034,7 +1091,7 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     width: 100%;
-    max-width: 540px;
+    max-width: 550px;
     max-height: 88dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -1042,7 +1099,7 @@
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 12px;
   }
 
   .modal-head {
@@ -1077,7 +1134,7 @@
   textarea.form-control {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     resize: vertical;
-    min-height: 150px;
+    min-height: 135px;
   }
 
   .form-grid-2 {
@@ -1106,7 +1163,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-height: 135px;
+    max-height: 125px;
     overflow-y: auto;
   }
 
@@ -1129,7 +1186,6 @@
     border-top: 1px solid var(--border);
   }
 
-  /* Toast */
   .toast {
     position: fixed;
     bottom: 20px;
@@ -1157,7 +1213,7 @@
   }
 
   .hidden { display: none !important; }
-  .strike { text-decoration: line-through; opacity: 0.7; }
+  .strike { text-decoration: line-through; opacity: 0.72; }
 </style>
 </head>
 <body>
@@ -1235,7 +1291,7 @@
         <div class="bankroll-actions">
           <button type="button" class="btn-secondary" onclick="BT.openBudgetModal()">🎯 Budget Iniziale</button>
           <button type="button" class="btn-primary" style="box-shadow:none;" onclick="BT.openTxModal('deposit')">➕ Ricarica</button>
-          <button type="button" class="btn-amber" onclick="BT.openTxModal('withdrawal')">➖ Prelievo</button>
+          <button type="button" class="btn-amber" onclick="BT.openTxModal('withdraw')">➖ Prelievo</button>
         </div>
 
         <div class="tx-wrap">
@@ -1279,10 +1335,20 @@
       </div>
 
       <!-- TAB 1: INCOLLA TESTO -->
-      <div id="impPanelText" style="display:flex;flex-direction:column;gap:12px;">
+      <div id="impPanelText" style="display:flex;flex-direction:column;gap:11px;">
         <div class="form-group">
-          <label class="form-label" for="importTextArea">Incolla il testo formattato della schedina</label>
-          <textarea id="importTextArea" class="form-control" oninput="BT.updateImportPreview()" placeholder="Multipla a 4 - Lunedì Sera (7 Dic)&#10;Punt: €10,00&#10;+10.00% BONUS MULTIPLA&#10;&#10;Meno di 2.5 1.25&#10;Goal nel 1° tempo&#10;PSV riserve&#10;De Graafschap&#10;Lun 7 Dic&#10;20:00"></textarea>
+          <label class="form-label" for="importTextArea">Incolla il testo formattato della schedina o del sistema</label>
+          <textarea id="importTextArea" class="form-control" oninput="BT.onImportTextInput()" placeholder="Sistema 4x8€ Tripla - Giovedì 10 Dicembre&#10;Punt: €32,00&#10;&#10;Più di 7.0 1.28&#10;Calci d'angolo&#10;FK Radnicki 1923&#10;Partizan Belgrado&#10;Giov 10 Dic&#10;13:00"></textarea>
+        </div>
+
+        <!-- SELETTORE TIPO GIOCATA: MULTIPLA SECCA vs SISTEMA -->
+        <div id="impTypeRow" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="form-label">Tipo Giocata</label>
+          <div class="view-switch" style="width:100%;">
+            <button type="button" id="impModeMulti" class="view-btn active" onclick="BT.setImportPlayMode(false)">🎯 Multipla Secca</button>
+            <button type="button" id="impModeSys" class="view-btn" onclick="BT.setImportPlayMode(true)">🧩 Sistema (con errori)</button>
+          </div>
+          <div id="impSystemConfigBox" class="sys-box hidden"></div>
         </div>
 
         <div id="importPreview" class="preview-box">
@@ -1300,11 +1366,11 @@
       <form id="impPanelManual" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="BT.saveManualSlip(event)">
         <div class="form-group">
           <label class="form-label" for="manTitle">Titolo Schedina *</label>
-          <input id="manTitle" class="form-control" type="text" required placeholder="Es. Multipla Sera">
+          <input id="manTitle" class="form-control" type="text" required placeholder="Es. Multipla Sera o Sistema 3/4">
         </div>
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label" for="manStake">Puntata (€) *</label>
+            <label class="form-label" for="manStake">Puntata Totale (€) *</label>
             <input id="manStake" class="form-control" type="number" step="0.01" min="0.1" value="10" required>
           </div>
           <div class="form-group">
@@ -1312,7 +1378,7 @@
             <input id="manBonus" class="form-control" type="number" step="0.01" min="0" value="0">
           </div>
         </div>
-        <p style="margin:0;font-size:12px;color:var(--text-muted);">Dopo la creazione potrai aggiungere le partite con il pulsante "+ Partita".</p>
+        <p style="margin:0;font-size:12px;color:var(--text-muted);">Dopo aver aggiunto le partite potrai attivare la modalità <strong>🧩 Sistema</strong> da "✏️ Modifica".</p>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="BT.closeModal('importModal')">Annulla</button>
           <button type="submit" class="btn-primary">Crea Schedina</button>
@@ -1356,7 +1422,7 @@
 
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label" for="emDate">Data (es. Lun 7 Dic) *</label>
+            <label class="form-label" for="emDate">Data (es. Giov 10 Dic) *</label>
             <input id="emDate" class="form-control" type="text" required>
           </div>
           <div class="form-group">
@@ -1393,11 +1459,11 @@
     </div>
   </div>
 
-  <!-- MODAL: MODIFICA SCHEDINA -->
+  <!-- MODAL: MODIFICA SCHEDINA & SISTEMA -->
   <div id="editSlipModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-head">
-        <h2 class="modal-title">Modifica Schedina</h2>
+        <h2 class="modal-title">Modifica Schedina / Sistema</h2>
         <button type="button" class="btn-icon" onclick="BT.closeModal('editSlipModal')" aria-label="Chiudi">✕</button>
       </div>
       <form style="display:flex;flex-direction:column;gap:11px;" onsubmit="BT.saveEditSlip(event)">
@@ -1408,17 +1474,34 @@
         </div>
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label" for="esStake">Puntata (€) *</label>
-            <input id="esStake" class="form-control" type="number" step="0.01" min="0.1" required>
+            <label class="form-label" for="esStake">Puntata Totale (€) *</label>
+            <input id="esStake" class="form-control" type="number" step="0.01" min="0.1" required oninput="BT.refreshEditSystemUI()">
           </div>
           <div class="form-group">
             <label class="form-label" for="esBonus">Bonus Multipla (%)</label>
-            <input id="esBonus" class="form-control" type="number" step="0.01" min="0">
+            <input id="esBonus" class="form-control" type="number" step="0.01" min="0" oninput="BT.refreshEditSystemUI()">
           </div>
         </div>
+
+        <!-- SELETTORE MULTIPLA / SISTEMA -->
+        <div id="esSystemWrap" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="form-label">Modalità di calcolo</label>
+          <div class="view-switch" style="width:100%;">
+            <button type="button" id="esModeMulti" class="view-btn active" onclick="BT.setEditPlayMode(false)">🎯 Multipla Secca</button>
+            <button type="button" id="esModeSys" class="view-btn" onclick="BT.setEditPlayMode(true)">🧩 Sistema (con errori)</button>
+          </div>
+          <div id="esSystemConfigBox" class="sys-box hidden"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="esPayoutOverride">Rettifica Incasso / Vincita Reale (€) <span style="font-weight:500;color:var(--text-muted);">(opzionale)</span></label>
+          <input id="esPayoutOverride" class="form-control" type="number" step="0.01" min="0" placeholder="Lascia vuoto per il calcolo automatico">
+          <span style="font-size:11px;color:var(--text-muted);">Utile per allineare eventuali centesimi di arrotondamento delle quote frazionarie bet365 (es. 92.22).</span>
+        </div>
+
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="BT.closeModal('editSlipModal')">Annulla</button>
-          <button type="submit" class="btn-primary">Salva</button>
+          <button type="submit" class="btn-primary">Salva Modifiche</button>
         </div>
       </form>
     </div>
@@ -1432,7 +1515,7 @@
         <button type="button" class="btn-icon" onclick="BT.closeModal('cashoutModal')" aria-label="Chiudi">✕</button>
       </div>
       <input type="hidden" id="coSlipId">
-      <p style="margin:0;font-size:12px;color:var(--text-muted);">Inserisci l'importo incassato per chiudere la schedina in Cash Out. Potrai sempre annullarlo dallo Storico.</p>
+      <p style="margin:0;font-size:12px;color:var(--text-muted);">Inserisci l'importo incassato per chiudere la schedina in Cash Out (anche `0` se azzerata). Potrai sempre annullarlo dallo Storico.</p>
       <div class="form-group">
         <label class="form-label" for="coAmount">Importo Cash Out (€)</label>
         <input id="coAmount" class="form-control" type="number" step="0.01" min="0">
@@ -1452,14 +1535,14 @@
         <h2 class="modal-title">⚙️ Impostazioni &amp; Backup</h2>
         <button type="button" class="btn-icon" onclick="BT.closeModal('settingsModal')" aria-label="Chiudi">✕</button>
       </div>
-      <p style="margin:0;font-size:12px;color:var(--text-muted);">Tutti i dati restano salvati nel browser di questo dispositivo. Esporta un backup JSON quando vuoi metterli al sicuro.</p>
+      <p style="margin:0;font-size:12px;color:var(--text-muted);">Tutti i dati restano salvati nel browser di questo dispositivo. Esporta un backup JSON per metterli al sicuro.</p>
       <div style="display:flex;flex-direction:column;gap:9px;">
         <button type="button" class="btn-secondary" style="justify-content:space-between;padding:12px;" onclick="BT.exportJson()">
           <span>⬇️ Esporta Backup JSON (Schedine + Conto)</span>
           <span class="text-emerald">JSON</span>
         </button>
         <label class="btn-secondary" style="justify-content:space-between;padding:12px;cursor:pointer;">
-          <span>⬆️ Importa Backup JSON</span>
+          <span>⬆️ Importa / Ripristina Backup JSON</span>
           <span class="text-sky">CARICA</span>
           <input type="file" accept=".json,application/json" style="display:none;" onchange="BT.importJson(event)">
         </label>
@@ -1517,7 +1600,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="inpTxNote">Nota (opzionale)</label>
-          <input id="inpTxNote" class="form-control" type="text" placeholder="Es. Ricarica bet365">
+          <input id="inpTxNote" class="form-control" type="text" placeholder="Es. Ricarica conto">
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" onclick="BT.closeModal('txModal')">Annulla</button>
@@ -1547,13 +1630,15 @@
   'use strict';
 
   // =========================================================================
-  // 1. SAFE LOCALSTORAGE LAYER + AUTO-MIGRATION
+  // 1. SAFE LOCALSTORAGE LAYER
   // =========================================================================
   var PRIMARY_KEY = 'bettracker_pro_tickets';
   var BANKROLL_KEY = 'bettracker_pro_bankroll';
   var PREFS_KEY = 'bettracker_pro_prefs';
-  var LEGACY_KEYS = [
+
+  var LEGACY_TICKET_KEYS = [
     'bettracker_tickets',
+    'bt_pro_tickets',
     'betTrackerTickets',
     'bettracker_data',
     'bt_tickets',
@@ -1562,6 +1647,12 @@
     'bettracker_pro_slips',
     'bettracker_slips',
     'slips'
+  ];
+
+  var LEGACY_BANKROLL_KEYS = [
+    'bettracker_bankroll',
+    'bt_bankroll',
+    'bettracker_pro_conto'
   ];
 
   var memoryStore = {};
@@ -1598,7 +1689,112 @@
   }
 
   // =========================================================================
-  // 2. DATE ITALIANE & ORDINAMENTO CRONOLOGICO
+  // 2. COMBINATORIAL ENGINE FOR ERROR-CORRECTION SYSTEMS (C(N, k))
+  // =========================================================================
+  var SYSTEM_K_NAMES = {
+    1: 'Singole',
+    2: 'Doppie',
+    3: 'Triple',
+    4: 'Quadruple',
+    5: 'Quintuple',
+    6: 'Sestuple',
+    7: 'Settuple',
+    8: 'Ottuple',
+    9: 'Nonuple',
+    10: 'Decuple'
+  };
+
+  function getKName(k) {
+    return SYSTEM_K_NAMES[k] || ('da ' + k);
+  }
+
+  function nCr(n, r) {
+    if (r < 0 || r > n) return 0;
+    if (r === 0 || r === n) return 1;
+    var k = Math.min(r, n - r);
+    var c = 1;
+    for (var i = 0; i < k; i++) {
+      c = Math.round((c * (n - i)) / (i + 1));
+    }
+    return c;
+  }
+
+  function combinations(arr, k) {
+    var result = [];
+    var n = arr.length;
+    if (k <= 0 || k > n) return result;
+
+    function helper(start, combo) {
+      if (combo.length === k) {
+        result.push(combo.slice());
+        return;
+      }
+      var needed = k - combo.length;
+      for (var i = start; i <= n - needed; i++) {
+        combo.push(arr[i]);
+        helper(i + 1, combo);
+        combo.pop();
+      }
+    }
+
+    helper(0, []);
+    return result;
+  }
+
+  function sanitizeSystemSizes(sizes, nMatches) {
+    if (!Array.isArray(sizes) || nMatches < 2) return [];
+    var valid = [];
+    for (var i = 0; i < sizes.length; i++) {
+      var k = parseInt(sizes[i], 10);
+      if (!isNaN(k) && k >= 1 && k < nMatches && valid.indexOf(k) === -1) {
+        valid.push(k);
+      }
+    }
+    valid.sort(function (a, b) { return a - b; });
+    return valid;
+  }
+
+  // Auto-detect system parameters from title / header text and match count N
+  function detectSystemFromTitle(titleStr, nMatches) {
+    var t = String(titleStr || '').trim();
+    if (!t || nMatches < 2) return null;
+
+    var hasSistemaWord = /\bsistem[ai]?\b/i.test(t);
+    var multHeader = t.match(/\b(\d+)\s*x\s*€?\s*[\d.,]+\s*€?/i);
+    var slashMatch = t.match(/\b([1-9])\s*\/\s*([2-9]|1\d)\b/);
+
+    if (!hasSistemaWord && !multHeader && !slashMatch) return null;
+
+    if (/tripl[ae]/i.test(t) && nMatches > 3) return [3];
+    if (/doppi[ae]/i.test(t) && nMatches > 2) return [2];
+    if (/quadrupl[ae]/i.test(t) && nMatches > 4) return [4];
+    if (/quintupl[ae]/i.test(t) && nMatches > 5) return [5];
+    if (/sestupl[ae]/i.test(t) && nMatches > 6) return [6];
+    if (/settupl[ae]/i.test(t) && nMatches > 7) return [7];
+    if (/ottupl[ae]/i.test(t) && nMatches > 8) return [8];
+    if (/singol[ae]/i.test(t) && nMatches > 1) return [1];
+
+    if (slashMatch) {
+      var kSlash = parseInt(slashMatch[1], 10);
+      if (kSlash >= 1 && kSlash < nMatches) return [kSlash];
+    }
+
+    if (multHeader) {
+      var cols = parseInt(multHeader[1], 10);
+      for (var k = nMatches - 1; k >= 1; k--) {
+        if (nCr(nMatches, k) === cols) return [k];
+      }
+    }
+
+    if (hasSistemaWord && nMatches >= 3) {
+      return [nMatches - 1];
+    }
+
+    return null;
+  }
+
+  // =========================================================================
+  // 3. DATE ITALIANE & ORDINAMENTO CRONOLOGICO
   // =========================================================================
   var MONTHS_IT = {
     gen: 1, feb: 2, mar: 3, apr: 4, mag: 5, giu: 6,
@@ -1627,7 +1823,8 @@
       month = parseInt(iso[2], 10);
       day = parseInt(iso[3], 10);
     } else {
-      var it = s.toLowerCase().match(/(?:lun|mar|mer|gio|ven|sab|dom)?[a-zì]*\s*(\d{1,2})\s+(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)/i);
+      var it = s.toLowerCase().match(/(?:lun|mar|mer|gio|ven|sab|dom)[a-zì]*\s*(\d{1,2})\s+(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)/i)
+        || s.toLowerCase().match(/(\d{1,2})\s+(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)/i);
       if (it) {
         day = parseInt(it[1], 10);
         month = MONTHS_IT[it[2].slice(0, 3)] || 12;
@@ -1660,17 +1857,18 @@
 
   function sortMatches(matches) {
     return (matches || []).slice().sort(function (a, b) {
-      var ka = getDateSortParts(a.date, a.time).fullKey;
-      var kb = getDateSortParts(b.date, b.time).fullKey;
+      var ka = a.sortKey || getDateSortParts(a.date, a.time).fullKey;
+      var kb = b.sortKey || getDateSortParts(b.date, b.time).fullKey;
       if (ka !== kb) return ka < kb ? -1 : 1;
       return String(a.home || '').localeCompare(String(b.home || ''));
     });
   }
 
   // =========================================================================
-  // 3. NORMALIZZAZIONE STATI (void -> push, half-won -> half_won, ecc.)
+  // 4. NORMALIZZAZIONE & AUTO-MIGRAZIONE (TICKETS + SYSTEM UPGRADE + BANKROLL)
   // =========================================================================
   var VALID_STATUSES = ['pending', 'live', 'won', 'half_won', 'push', 'half_lost', 'lost'];
+  var didAutoUpgradeSystem = false;
 
   function normalizeStatus(st) {
     var s = String(st || 'pending').toLowerCase().trim().replace(/[\s\-]+/g, '_');
@@ -1684,19 +1882,28 @@
 
   function normalizeMatch(raw, idx) {
     var m = raw || {};
-    var dateRaw = m.date || m.data || '';
+    var dateRaw = m.date != null ? m.date : (m.dateStr != null ? m.dateStr : (m.data || ''));
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) dateRaw = formatIsoToIt(dateRaw);
+    var timeRaw = String(m.time != null ? m.time : (m.timeStr != null ? m.timeStr : (m.orario || m.ora || '00:00'))).trim();
     var odds = parseFloat(String(m.odds != null ? m.odds : (m.quota != null ? m.quota : 1)).replace(',', '.'));
     if (isNaN(odds) || odds < 1) odds = 1.00;
 
+    var pickVal = String(m.pick || m.selection || m.selezione || m.pronostico || 'Selezione').trim();
+    var dateClean = String(dateRaw || 'Oggi').trim();
+    var parts = getDateSortParts(dateClean, timeRaw);
+
     return {
       id: m.id || ('m_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 10000)),
-      pick: String(m.pick || m.selection || m.selezione || m.pronostico || 'Selezione').trim(),
+      pick: pickVal,
+      selection: pickVal,
       market: String(m.market || m.mercato || '').trim(),
       home: String(m.home || m.homeTeam || m.casa || 'Casa').trim(),
       away: String(m.away || m.awayTeam || m.trasferta || m.ospite || 'Ospite').trim(),
-      date: String(dateRaw || 'Oggi').trim(),
-      time: String(m.time || m.orario || m.ora || '00:00').trim(),
+      date: dateClean,
+      dateStr: dateClean,
+      time: timeRaw,
+      timeStr: timeRaw,
+      sortKey: parts.fullKey,
       odds: odds,
       status: normalizeStatus(m.status || m.stato)
     };
@@ -1705,30 +1912,79 @@
   function normalizeSlip(raw, idx) {
     var s = raw || {};
     var rawMatches = Array.isArray(s.matches) ? s.matches
+      : Array.isArray(s.legs) ? s.legs
       : Array.isArray(s.events) ? s.events
       : Array.isArray(s.partite) ? s.partite : [];
+
+    var normMatches = sortMatches(rawMatches.map(normalizeMatch));
+    var nLen = normMatches.length;
 
     var stake = parseFloat(String(s.stake != null ? s.stake : (s.puntata != null ? s.puntata : 10)).replace(',', '.'));
     if (isNaN(stake) || stake < 0) stake = 0;
 
     var bonusPct = parseFloat(String(
-      s.bonusPct != null ? s.bonusPct : (s.bonusPercent != null ? s.bonusPercent : (s.bonus != null ? s.bonus : 0))
+      s.bonusPct != null ? s.bonusPct : (s.bonus != null ? s.bonus : (s.bonusPercent != null ? s.bonusPercent : 0))
     ).replace(',', '.'));
     if (isNaN(bonusPct) || bonusPct < 0) bonusPct = 0;
 
-    var cashout = 0;
-    if (s.cashout != null) cashout = parseFloat(String(s.cashout).replace(',', '.')) || 0;
-    else if (s.isCashedOut && s.cashoutTaken) cashout = parseFloat(String(s.cashoutTaken).replace(',', '.')) || 0;
+    // Cashout normalization: null = active/no cashout, >=0 = cashed out
+    // Backward compat: previous versions stored cashout: 0 when NOT cashed out!
+    var cashout = null;
+    if (s.hasCashout === true && s.cashout != null) {
+      var coExplicit = parseFloat(String(s.cashout).replace(',', '.'));
+      if (!isNaN(coExplicit) && coExplicit >= 0) cashout = coExplicit;
+    } else if (s.cashout != null && s.cashout !== '') {
+      var coVal = parseFloat(String(s.cashout).replace(',', '.'));
+      if (!isNaN(coVal) && coVal > 0) cashout = coVal;
+    } else if (s.cashOut != null && s.cashOut !== '') {
+      var coVal2 = parseFloat(String(s.cashOut).replace(',', '.'));
+      if (!isNaN(coVal2) && coVal2 > 0) cashout = coVal2;
+    } else if (s.isCashedOut && s.cashoutTaken != null) {
+      var coVal3 = parseFloat(String(s.cashoutTaken).replace(',', '.'));
+      if (!isNaN(coVal3) && coVal3 >= 0) cashout = coVal3;
+    }
+
+    var payoutOverride = null;
+    if (s.payoutOverride != null && s.payoutOverride !== '') {
+      var po = parseFloat(String(s.payoutOverride).replace(',', '.'));
+      if (!isNaN(po) && po >= 0) payoutOverride = po;
+    }
+
+    var title = String(s.title || s.name || s.nome || ('Schedina ' + (idx + 1))).trim();
+
+    var hasExplicitSystem = typeof s.isSystem === 'boolean';
+    var isSystem = Boolean(s.isSystem);
+    var systemSizes = sanitizeSystemSizes(s.systemSizes, nLen);
+
+    // AUTO-UPGRADE EXISTING SAVED TICKETS (e.g. "Sistema 4x8€ Tripla - Giovedì 10 Dicembre")
+    if (!hasExplicitSystem) {
+      var detectedSizes = detectSystemFromTitle(title, nLen);
+      if (detectedSizes && detectedSizes.length > 0) {
+        isSystem = true;
+        systemSizes = detectedSizes;
+        didAutoUpgradeSystem = true;
+      }
+    }
+
+    if (isSystem && systemSizes.length === 0) {
+      if (nLen >= 2) systemSizes = [nLen - 1];
+      else isSystem = false;
+    }
 
     return {
       id: s.id || ('slip_' + Date.now() + '_' + idx),
-      title: String(s.title || s.name || s.nome || ('Schedina ' + (idx + 1))).trim(),
+      title: title,
       stake: stake,
       bonusPct: bonusPct,
-      cashout: cashout > 0 ? cashout : 0,
+      bonus: bonusPct,
+      cashout: cashout,
+      hasCashout: cashout !== null,
+      payoutOverride: payoutOverride,
+      isSystem: isSystem,
+      systemSizes: isSystem ? systemSizes : [],
       archived: Boolean(s.archived),
       createdAt: Number(s.createdAt) || Date.now(),
-      matches: sortMatches(rawMatches.map(normalizeMatch))
+      matches: normMatches
     };
   }
 
@@ -1741,30 +1997,36 @@
     if (!arr || arr.length === 0) return null;
     var valid = arr.filter(function (it) {
       return it && typeof it === 'object' &&
-        (Array.isArray(it.matches) || Array.isArray(it.events) || Array.isArray(it.partite)) &&
-        (it.stake != null || it.puntata != null);
+        (Array.isArray(it.matches) || Array.isArray(it.legs) || Array.isArray(it.events) || Array.isArray(it.partite));
     });
     return valid.length > 0 ? valid.map(normalizeSlip) : null;
   }
 
   function loadAndMigrateSlips() {
+    didAutoUpgradeSystem = false;
     var rawPrimary = safeGet(PRIMARY_KEY);
     if (rawPrimary) {
       try {
         var parsed = JSON.parse(rawPrimary);
         if (Array.isArray(parsed)) {
-          return parsed.map(normalizeSlip);
+          var normalized = parsed.map(normalizeSlip);
+          if (didAutoUpgradeSystem) {
+            safeSet(PRIMARY_KEY, JSON.stringify(normalized));
+          }
+          return normalized;
         }
       } catch (e) {
-        // fallback to migration
+        // fallback to legacy scan
       }
     }
 
-    var scanList = LEGACY_KEYS.slice();
+    var scanList = LEGACY_TICKET_KEYS.slice();
     var allKeys = safeListKeys();
     for (var i = 0; i < allKeys.length; i++) {
       var k = allKeys[i];
-      if (k !== PRIMARY_KEY && k !== BANKROLL_KEY && k !== PREFS_KEY && scanList.indexOf(k) === -1) scanList.push(k);
+      if (k !== PRIMARY_KEY && k !== BANKROLL_KEY && k !== PREFS_KEY && scanList.indexOf(k) === -1) {
+        scanList.push(k);
+      }
     }
 
     for (var j = 0; j < scanList.length; j++) {
@@ -1783,8 +2045,111 @@
     return [];
   }
 
+  // Bankroll normalization & backward compatibility
+  function normalizeMovement(raw, idx) {
+    var t = raw || {};
+    var rawType = String(t.type || t.tipo || 'deposit').toLowerCase().trim();
+    var isWithdraw = (rawType === 'withdraw' || rawType === 'withdrawal' || rawType === 'prelievo' || rawType === 'out' || rawType === 'sub');
+    var normType = isWithdraw ? 'withdraw' : 'deposit';
+    var amt = Math.abs(parseFloat(String(t.amount != null ? t.amount : (t.importo || 0)).replace(',', '.')) || 0);
+    var lbl = String(t.label != null ? t.label : (t.note != null ? t.note : (t.title || ''))).trim();
+    if (!lbl) lbl = normType === 'deposit' ? 'Ricarica conto' : 'Prelievo conto';
+    var dt = String(t.date != null ? t.date : (t.dateStr || '')).trim();
+
+    return {
+      id: t.id || ('tx_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000)),
+      type: normType,
+      amount: amt,
+      label: lbl,
+      note: lbl,
+      date: dt
+    };
+  }
+
+  function extractBankrollFromObject(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    var hasBudgetField = ('initialBudget' in obj) || ('startingBudget' in obj) || ('initial' in obj) || ('budget' in obj);
+    var hasMovField = Array.isArray(obj.movements) || Array.isArray(obj.transactions) || Array.isArray(obj.history);
+    if (!hasBudgetField && !hasMovField) return null;
+
+    var initVal = obj.initialBudget != null ? obj.initialBudget
+      : obj.startingBudget != null ? obj.startingBudget
+      : obj.initial != null ? obj.initial
+      : obj.budget != null ? obj.budget : 0;
+
+    var rawMovs = Array.isArray(obj.movements) ? obj.movements
+      : Array.isArray(obj.transactions) ? obj.transactions
+      : Array.isArray(obj.history) ? obj.history : [];
+
+    var budgetNum = parseFloat(String(initVal).replace(',', '.')) || 0;
+    var movs = rawMovs.map(normalizeMovement).filter(function (m) { return m.amount > 0; });
+
+    return {
+      initialBudget: budgetNum,
+      startingBudget: budgetNum,
+      movements: movs,
+      transactions: movs
+    };
+  }
+
+  function loadAndMigrateBankroll() {
+    var rawPrimary = safeGet(BANKROLL_KEY);
+    if (rawPrimary) {
+      try {
+        var parsed = JSON.parse(rawPrimary);
+        var norm = extractBankrollFromObject(parsed);
+        if (norm) return norm;
+      } catch (e) {
+        // fallback
+      }
+    }
+
+    // Separate keys check
+    var sepInit = safeGet('bettracker_pro_initial_budget');
+    var sepMovs = safeGet('bettracker_pro_movements');
+    if (sepInit !== null || sepMovs !== null) {
+      var bVal = parseFloat(String(sepInit || '0').replace(',', '.')) || 0;
+      var mArr = [];
+      if (sepMovs) {
+        try {
+          var pm = JSON.parse(sepMovs);
+          if (Array.isArray(pm)) mArr = pm.map(normalizeMovement).filter(function (m) { return m.amount > 0; });
+        } catch (e) {}
+      }
+      var sepObj = { initialBudget: bVal, startingBudget: bVal, movements: mArr, transactions: mArr };
+      safeSet(BANKROLL_KEY, JSON.stringify(sepObj));
+      return sepObj;
+    }
+
+    var scanKeys = LEGACY_BANKROLL_KEYS.slice();
+    var allKeys = safeListKeys();
+    for (var i = 0; i < allKeys.length; i++) {
+      var k = allKeys[i];
+      if (k !== PRIMARY_KEY && k !== BANKROLL_KEY && k !== PREFS_KEY && scanKeys.indexOf(k) === -1) {
+        scanKeys.push(k);
+      }
+    }
+
+    for (var j = 0; j < scanKeys.length; j++) {
+      var val = safeGet(scanKeys[j]);
+      if (!val || val.charAt(0) !== '{') continue;
+      try {
+        var obj = JSON.parse(val);
+        var candidate = obj && obj.bankroll ? extractBankrollFromObject(obj.bankroll) : extractBankrollFromObject(obj);
+        if (candidate && (candidate.initialBudget > 0 || candidate.movements.length > 0)) {
+          safeSet(BANKROLL_KEY, JSON.stringify(candidate));
+          return candidate;
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    return { initialBudget: 0, startingBudget: 0, movements: [], transactions: [] };
+  }
+
   // =========================================================================
-  // 4. MOTORE MATEMATICO (MULTIPLA + ASIAN SPLIT + BONUS)
+  // 5. MOTORE MATEMATICO (MULTIPLA SECCA + SISTEMI INTEGRALI + ASIAN SPLIT)
   // =========================================================================
   function getEffectiveOdds(match) {
     var q = Number(match.odds) || 1;
@@ -1797,70 +2162,209 @@
     }
   }
 
-  function isMatchSettled(st) {
+  function isMatchConcluded(st) {
     return st === 'won' || st === 'half_won' || st === 'push' || st === 'half_lost' || st === 'lost';
+  }
+
+  function formatSystemLabel(sizes, total) {
+    if (!sizes || sizes.length === 0) return 'SISTEMA';
+    if (sizes.length === 1) return 'SISTEMA ' + sizes[0] + '/' + total;
+    return 'SISTEMA ' + sizes.join('+') + '/' + total;
   }
 
   function computeSlipMetrics(slip) {
     var matches = slip.matches || [];
     var total = matches.length;
-    var won = 0, halfWon = 0, pushCnt = 0, halfLost = 0, lost = 0, live = 0, pending = 0;
-    var totalOdds = 1.0;
+
+    // Exact semantic breakdown counts
+    var wonCount = 0;       // won + half_won
+    var pushCount = 0;      // push / void
+    var lostCount = 0;      // lost + half_lost
+    var fullLostCount = 0;  // strictly 'lost' (kills columns / accumulators)
+    var halfLostCount = 0;  // 'half_lost' (reduces odds to 0.5x, does not kill column)
+    var liveCount = 0;
+    var pendingCount = 0;
 
     for (var i = 0; i < total; i++) {
       var st = matches[i].status;
-      if (st === 'won') won++;
-      else if (st === 'half_won') halfWon++;
-      else if (st === 'push') pushCnt++;
-      else if (st === 'half_lost') halfLost++;
-      else if (st === 'lost') lost++;
-      else if (st === 'live') live++;
-      else pending++;
-
-      totalOdds *= getEffectiveOdds(matches[i]);
+      if (st === 'won' || st === 'half_won') wonCount++;
+      else if (st === 'push') pushCount++;
+      else if (st === 'half_lost') { lostCount++; halfLostCount++; }
+      else if (st === 'lost') { lostCount++; fullLostCount++; }
+      else if (st === 'live') liveCount++;
+      else pendingCount++;
     }
 
+    var allConcluded = total > 0 && (pendingCount === 0 && liveCount === 0);
     var stake = Number(slip.stake) || 0;
-    var bonusPct = Number(slip.bonusPct) || 0;
-    var cashout = Number(slip.cashout) || 0;
+    var bonusPct = Number(slip.bonusPct != null ? slip.bonusPct : slip.bonus) || 0;
+    var hasCashout = slip.cashout !== null && slip.cashout !== undefined && !isNaN(Number(slip.cashout)) && Number(slip.cashout) >= 0;
+    var cashoutVal = hasCashout ? Number(slip.cashout) : null;
+    var hasOverride = slip.payoutOverride !== null && slip.payoutOverride !== undefined && slip.payoutOverride !== '' && !isNaN(Number(slip.payoutOverride));
+    var overrideVal = hasOverride ? Number(slip.payoutOverride) : null;
+
+    var validSizes = slip.isSystem ? sanitizeSystemSizes(slip.systemSizes, total) : [];
+    var isSystem = Boolean(slip.isSystem && validSizes.length > 0 && total >= 2);
+
+    // ----- SYSTEM EVALUATION -----
+    if (isSystem) {
+      var allCols = [];
+      for (var s = 0; s < validSizes.length; s++) {
+        var sub = combinations(matches, validSizes[s]);
+        for (var c = 0; c < sub.length; c++) allCols.push(sub[c]);
+      }
+
+      var totalColumns = allCols.length;
+      var unitStake = totalColumns > 0 ? (stake / totalColumns) : 0;
+      var minK = validSizes[0];
+      var maxErrors = Math.max(0, total - minK);
+
+      var aliveColumns = 0;
+      var wonColumns = 0;
+      var sumAlivePayout = 0;
+      var sumBonus = 0;
+
+      for (var idx = 0; idx < totalColumns; idx++) {
+        var col = allCols[idx];
+        var colDead = false;
+        var colConcluded = true;
+        var prod = 1.0;
+
+        for (var mIdx = 0; mIdx < col.length; mIdx++) {
+          var mt = col[mIdx];
+          if (mt.status === 'lost') {
+            colDead = true;
+            break;
+          }
+          if (!isMatchConcluded(mt.status)) colConcluded = false;
+          prod *= getEffectiveOdds(mt);
+        }
+
+        if (!colDead) {
+          aliveColumns++;
+          var colGross = unitStake * prod;
+          var colBonus = bonusPct > 0 ? Math.max(0, (colGross - unitStake) * (bonusPct / 100)) : 0;
+          var colTotal = colGross + colBonus;
+          sumAlivePayout += colTotal;
+          sumBonus += colBonus;
+          if (colConcluded) wonColumns++;
+        }
+      }
+
+      var sysStatus = 'active'; // 'active' | 'won' | 'partial' | 'lost' | 'cashout'
+      var isSettled = false;
+      var potentialWin = hasOverride ? overrideVal : sumAlivePayout;
+      var realizedReturn = 0;
+
+      if (hasCashout) {
+        sysStatus = 'cashout';
+        isSettled = true;
+        realizedReturn = cashoutVal;
+      } else if (aliveColumns === 0) {
+        sysStatus = 'lost';
+        isSettled = true;
+        potentialWin = 0;
+        realizedReturn = 0;
+      } else if (allConcluded) {
+        var finalSysReturn = hasOverride ? overrideVal : sumAlivePayout;
+        isSettled = true;
+        realizedReturn = finalSysReturn;
+        potentialWin = finalSysReturn;
+        if (finalSysReturn >= stake - 0.005 && stake > 0) sysStatus = 'won';
+        else if (finalSysReturn > 0) sysStatus = 'partial';
+        else sysStatus = 'lost';
+      } else {
+        sysStatus = 'active';
+        isSettled = false;
+      }
+
+      return {
+        isSystem: true,
+        systemSizes: validSizes,
+        systemLabel: formatSystemLabel(validSizes, total),
+        totalColumns: totalColumns,
+        unitStake: unitStake,
+        aliveColumns: aliveColumns,
+        wonColumns: wonColumns,
+        maxErrors: maxErrors,
+        total: total,
+        wonCount: wonCount,
+        pushCount: pushCount,
+        lostCount: lostCount,
+        fullLostCount: fullLostCount,
+        halfLostCount: halfLostCount,
+        liveCount: liveCount,
+        pendingCount: pendingCount,
+        totalOdds: stake > 0 ? (sumAlivePayout / stake) : 0,
+        bonusAmount: sumBonus,
+        calculatedWin: sumAlivePayout,
+        potentialWin: potentialWin,
+        status: sysStatus,
+        isHistory: isSettled || Boolean(slip.archived),
+        realizedReturn: realizedReturn
+      };
+    }
+
+    // ----- STANDARD MULTIPLA EVALUATION -----
+    var totalOdds = 1.0;
+    for (var j = 0; j < total; j++) {
+      totalOdds *= getEffectiveOdds(matches[j]);
+    }
 
     var rawWin = total > 0 ? stake * totalOdds : 0;
-    var bonusAmount = (lost === 0 && total > 0 && bonusPct > 0) ? Math.max(0, (rawWin - stake) * (bonusPct / 100)) : 0;
-    var potentialWin = (lost === 0 && total > 0) ? (rawWin + bonusAmount) : 0;
+    var bonusAmount = (fullLostCount === 0 && total > 0 && bonusPct > 0)
+      ? Math.max(0, (rawWin - stake) * (bonusPct / 100))
+      : 0;
+    var calcMultiWin = (fullLostCount === 0 && total > 0) ? (rawWin + bonusAmount) : 0;
+    var effectiveMultiWin = (fullLostCount === 0 && hasOverride) ? overrideVal : calcMultiWin;
 
-    var settledAlive = won + halfWon + pushCnt + halfLost;
-    var allResolvedAlive = total > 0 && lost === 0 && settledAlive === total;
+    var multiStatus = 'active'; // 'active' | 'won' | 'lost' | 'cashout'
+    var multiSettled = false;
+    var multiReturn = 0;
 
-    var outcome = 'ACTIVE'; // ACTIVE | WON | LOST | CASHOUT
-    if (cashout > 0) outcome = 'CASHOUT';
-    else if (lost > 0) outcome = 'LOST';
-    else if (allResolvedAlive) outcome = 'WON';
-
-    var isHistory = (outcome !== 'ACTIVE') || Boolean(slip.archived);
-    var realizedReturn = outcome === 'CASHOUT' ? cashout : (outcome === 'WON' ? potentialWin : 0);
+    if (hasCashout) {
+      multiStatus = 'cashout';
+      multiSettled = true;
+      multiReturn = cashoutVal;
+    } else if (fullLostCount >= 1) {
+      multiStatus = 'lost';
+      multiSettled = true;
+      multiReturn = 0;
+    } else if (allConcluded) {
+      multiStatus = 'won';
+      multiSettled = true;
+      multiReturn = effectiveMultiWin;
+    }
 
     return {
+      isSystem: false,
+      systemSizes: [],
+      systemLabel: '',
+      totalColumns: 1,
+      unitStake: stake,
+      aliveColumns: fullLostCount > 0 ? 0 : 1,
+      wonColumns: multiStatus === 'won' ? 1 : 0,
+      maxErrors: 0,
       total: total,
-      won: won,
-      halfWon: halfWon,
-      pushCnt: pushCnt,
-      halfLost: halfLost,
-      lost: lost,
-      live: live,
-      pending: pending,
-      settledAlive: settledAlive,
+      wonCount: wonCount,
+      pushCount: pushCount,
+      lostCount: lostCount,
+      fullLostCount: fullLostCount,
+      halfLostCount: halfLostCount,
+      liveCount: liveCount,
+      pendingCount: pendingCount,
       totalOdds: totalOdds,
       bonusAmount: bonusAmount,
-      potentialWin: potentialWin,
-      outcome: outcome,
-      isHistory: isHistory,
-      realizedReturn: realizedReturn,
-      progressPct: total > 0 ? Math.round((settledAlive / total) * 100) : 0
+      calculatedWin: calcMultiWin,
+      potentialWin: effectiveMultiWin,
+      status: multiStatus,
+      isHistory: multiSettled || Boolean(slip.archived),
+      realizedReturn: multiReturn
     };
   }
 
   // =========================================================================
-  // 5. PARSER TESTO SCHEDINA
+  // 6. PARSER TESTO SCHEDINA & AUTO-RILEVAMENTO SISTEMI
   // =========================================================================
   function parseBetText(rawText) {
     var text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
@@ -1868,7 +2372,8 @@
 
     var allLines = text.split('\n').map(function (l) { return l.trim(); });
     var title = '';
-    var stake = 10;
+    var stake = null;
+    var multStakeGuess = null;
     var bonusPct = 0;
     var pickOddsRe = /^(.+?)\s+(\d{1,3}[.,]\d{2,3})$/;
     var headerEnd = 0;
@@ -1876,12 +2381,29 @@
     for (var i = 0; i < Math.min(allLines.length, 6); i++) {
       var ln = allLines[i];
       if (ln === '') { headerEnd = i + 1; break; }
+
       var bm = ln.match(/\+?\s*(\d+(?:[.,]\d+)?)\s*%\s*bonus/i);
-      var sm = ln.match(/(?:punt(?:ata)?[:\s]*)?€\s*(\d+(?:[.,]\d+)?)/i) || ln.match(/^punt(?:ata)?[:\s]+(\d+(?:[.,]\d+)?)/i);
-      if (bm) { bonusPct = parseFloat(bm[1].replace(',', '.')) || 0; headerEnd = i + 1; }
-      else if (sm) { stake = parseFloat(sm[1].replace(',', '.')) || 10; headerEnd = i + 1; }
-      else if (!title && !pickOddsRe.test(ln) && !/^\d{1,2}:\d{2}$/.test(ln)) { title = ln; headerEnd = i + 1; }
-      else if (pickOddsRe.test(ln)) { headerEnd = i; break; }
+      var sysMult = ln.match(/^(\d+)\s*x\s*€?\s*(\d+(?:[.,]\d+)?)\s*€?\b/i) || ln.match(/\b(\d+)\s*x\s*€?\s*(\d+(?:[.,]\d+)?)\s*€?\b/i);
+      var sm = ln.match(/^punt(?:ata)?[:\s]*€?\s*(\d+(?:[.,]\d+)?)/i);
+
+      if (bm) {
+        bonusPct = parseFloat(bm[1].replace(',', '.')) || 0;
+        headerEnd = i + 1;
+      } else if (sm) {
+        stake = parseFloat(sm[1].replace(',', '.')) || 10;
+        headerEnd = i + 1;
+      } else if (!title && !pickOddsRe.test(ln) && !/^\d{1,2}:\d{2}$/.test(ln)) {
+        title = ln;
+        if (sysMult) {
+          var cNum = parseInt(sysMult[1], 10);
+          var uNum = parseFloat(sysMult[2].replace(',', '.'));
+          if (cNum > 0 && uNum > 0) multStakeGuess = cNum * uNum;
+        }
+        headerEnd = i + 1;
+      } else if (pickOddsRe.test(ln)) {
+        headerEnd = i;
+        break;
+      }
     }
 
     var body = allLines.slice(headerEnd).join('\n').trim();
@@ -1933,42 +2455,44 @@
       }, matches.length));
     }
 
+    var finalStake = stake != null ? stake : (multStakeGuess != null ? multStakeGuess : 10);
     if (!title) title = 'Multipla a ' + matches.length;
-    return { title: title, stake: stake, bonusPct: bonusPct, matches: sortMatches(matches) };
+
+    var detectedSys = detectSystemFromTitle(title, matches.length);
+
+    return {
+      title: title,
+      stake: finalStake,
+      bonusPct: bonusPct,
+      isSystem: Boolean(detectedSys && detectedSys.length > 0),
+      systemSizes: detectedSys || [],
+      matches: sortMatches(matches)
+    };
   }
 
   // =========================================================================
-  // 6. STATO APPLICAZIONE
+  // 7. STATO APPLICAZIONE
   // =========================================================================
   var state = {
     slips: [],
-    bankroll: { startingBudget: 0, transactions: [] },
+    bankroll: { initialBudget: 0, startingBudget: 0, movements: [], transactions: [] },
     section: 'active',       // 'active' | 'history'
     activeView: 'timeline',  // 'timeline' | 'slips'
     statusFilter: 'all',     // 'all' | 'pending' | 'live'
     historyFilter: 'all',    // 'all' | 'won' | 'lost' | 'cashout'
     search: '',
     hideSettled: false,
-    kpiOpen: false,          // Inizia chiuso per risparmiare spazio verticale su mobile
+    kpiOpen: false,          // Chiuso all'apertura per massimizzare lo spazio partite
     txListOpen: false,
-    expandedSlips: {}
+    expandedSlips: {},
+    // Temporary UI state inside Import & Edit modals
+    impDraft: { isSystem: false, systemSizes: [], manualOverrideMode: false },
+    editDraft: { isSystem: false, systemSizes: [], matchCount: 0 }
   };
 
-  function loadBankroll() {
-    var raw = safeGet(BANKROLL_KEY);
-    if (!raw) return;
-    try {
-      var b = JSON.parse(raw);
-      if (b && typeof b === 'object') {
-        state.bankroll.startingBudget = Number(b.startingBudget) || 0;
-        state.bankroll.transactions = Array.isArray(b.transactions) ? b.transactions : [];
-      }
-    } catch (e) {
-      // ignore
-    }
-  }
-
   function saveBankroll() {
+    state.bankroll.startingBudget = state.bankroll.initialBudget;
+    state.bankroll.transactions = state.bankroll.movements;
     safeSet(BANKROLL_KEY, JSON.stringify(state.bankroll));
   }
 
@@ -1981,9 +2505,7 @@
         if (typeof p.hideSettled === 'boolean') state.hideSettled = p.hideSettled;
         if (p.activeView === 'timeline' || p.activeView === 'slips') state.activeView = p.activeView;
       }
-    } catch (e) {
-      // ignore
-    }
+    } catch (e) {}
   }
 
   function savePrefs() {
@@ -2004,7 +2526,7 @@
   }
 
   // =========================================================================
-  // 7. FORMATTER & UTILITY
+  // 8. FORMATTER & UTILITY
   // =========================================================================
   function esc(str) {
     return String(str == null ? '' : str)
@@ -2041,13 +2563,13 @@
     el.textContent = msg;
     el.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2500);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
   }
 
   function matchPassesActiveFilters(mt, slipTitle) {
     if (state.statusFilter === 'pending' && mt.status !== 'pending') return false;
     if (state.statusFilter === 'live' && mt.status !== 'live') return false;
-    if (state.hideSettled && isMatchSettled(mt.status)) return false;
+    if (state.hideSettled && isMatchConcluded(mt.status)) return false;
     if (state.search.trim()) {
       var q = state.search.trim().toLowerCase();
       var hay = (mt.home + ' ' + mt.away + ' ' + mt.market + ' ' + mt.pick + ' ' + (slipTitle || '')).toLowerCase();
@@ -2057,7 +2579,7 @@
   }
 
   // =========================================================================
-  // 8. RENDERING
+  // 9. RENDERING GLOBALE, BANKROLL & WORKSPACE
   // =========================================================================
   function renderAll() {
     renderKpi();
@@ -2069,86 +2591,88 @@
     document.getElementById('kpiPanel').classList.toggle('hidden', !state.kpiOpen);
     document.getElementById('kpiChevron').classList.toggle('open', state.kpiOpen);
 
-    var totalStaked = 0, activeStaked = 0, activePotential = 0, activeCount = 0, returned = 0, settledStaked = 0;
+    var totalStakedAllTickets = 0;
+    var activeStaked = 0;
+    var activePotential = 0;
+    var activeCount = 0;
+    var totalSettledReturns = 0;
+    var totalSettledStaked = 0;
+
     for (var i = 0; i < state.slips.length; i++) {
       var sl = state.slips[i];
       var m = computeSlipMetrics(sl);
-      totalStaked += sl.stake;
+      totalStakedAllTickets += sl.stake;
       if (!m.isHistory) {
         activeCount++;
         activeStaked += sl.stake;
         activePotential += m.potentialWin;
       } else {
-        returned += m.realizedReturn;
-        settledStaked += sl.stake;
+        totalSettledReturns += m.realizedReturn;
+        totalSettledStaked += sl.stake;
       }
     }
 
-    var startBud = Number(state.bankroll.startingBudget) || 0;
-    var txs = state.bankroll.transactions || [];
+    var initialBudget = Number(state.bankroll.initialBudget) || 0;
+    var movs = state.bankroll.movements || [];
     var totalDeposits = 0, totalWithdrawals = 0;
-    for (var t = 0; t < txs.length; t++) {
-      var amt = Number(txs[t].amount) || 0;
-      if (txs[t].type === 'deposit') totalDeposits += amt;
-      else if (txs[t].type === 'withdrawal') totalWithdrawals += amt;
+    for (var t = 0; t < movs.length; t++) {
+      var amt = Number(movs[t].amount) || 0;
+      if (movs[t].type === 'deposit') totalDeposits += amt;
+      else if (movs[t].type === 'withdraw') totalWithdrawals += amt;
     }
 
-    var netCapital = startBud + totalDeposits - totalWithdrawals;
-    var availableBalance = netCapital - totalStaked + returned;
-    var net = returned - settledStaked;
-    var roi = settledStaked > 0 ? (net / settledStaked) * 100 : 0;
+    var capitaleVersato = initialBudget + totalDeposits - totalWithdrawals;
+    var saldoDisponibile = capitaleVersato - totalStakedAllTickets + totalSettledReturns;
+    var profitto = totalSettledReturns - totalSettledStaked;
+    var roi = totalSettledStaked > 0 ? (profitto / totalSettledStaked) * 100 : 0;
 
-    // Badge saldo sempre visibile nell'intestazione chiusa
     var hdrBadge = document.getElementById('headerBalanceBadge');
-    hdrBadge.textContent = 'Saldo: ' + fmtEur(availableBalance);
-    hdrBadge.className = 'balance-pill' + (availableBalance < 0 ? ' neg' : '');
+    hdrBadge.textContent = 'Saldo: ' + fmtEur(saldoDisponibile);
+    hdrBadge.className = 'balance-pill' + (saldoDisponibile < 0 ? ' neg' : '');
 
-    // KPI 1: Saldo Disponibile Conto
     var balEl = document.getElementById('kpiBalance');
-    balEl.textContent = fmtEur(availableBalance);
-    balEl.className = 'kpi-val ' + (availableBalance < 0 ? 'text-red' : 'text-emerald');
-    document.getElementById('kpiBalanceSub').textContent = state.slips.length + (state.slips.length === 1 ? ' schedina' : ' schedine') + ' · Incassi ' + fmtEur(returned);
+    balEl.textContent = fmtEur(saldoDisponibile);
+    balEl.className = 'kpi-val ' + (saldoDisponibile < 0 ? 'text-red' : 'text-emerald');
+    document.getElementById('kpiBalanceSub').textContent =
+      state.slips.length + (state.slips.length === 1 ? ' schedina' : ' schedine') + ' · Incassi ' + fmtEur(totalSettledReturns);
 
-    // KPI 2: Capitale Versato Netto
-    document.getElementById('kpiNetCapital').textContent = fmtEur(netCapital);
+    document.getElementById('kpiNetCapital').textContent = fmtEur(capitaleVersato);
     document.getElementById('kpiCapitalDetail').textContent =
-      'Init ' + fmtEur(startBud) + ' | +' + fmtEur(totalDeposits) + ' | -' + fmtEur(totalWithdrawals);
+      'Init ' + fmtEur(initialBudget) + ' | +' + fmtEur(totalDeposits) + ' | -' + fmtEur(totalWithdrawals);
 
-    // KPI 3: In Gioco / Potenziale
     document.getElementById('kpiActivePotential').textContent = fmtEur(activePotential);
     document.getElementById('kpiActiveStaked').textContent = fmtEur(activeStaked) + ' puntati (' + activeCount + ')';
 
-    // KPI 4: Profitto Scommesse & ROI
     var profitEl = document.getElementById('kpiProfit');
     var roiEl = document.getElementById('kpiRoi');
-    profitEl.textContent = (net > 0 ? '+' : '') + fmtEur(net);
-    profitEl.className = 'kpi-val ' + (net > 0 ? 'text-emerald' : net < 0 ? 'text-red' : '');
+    profitEl.textContent = (profitto > 0 ? '+' : '') + fmtEur(profitto);
+    profitEl.className = 'kpi-val ' + (profitto > 0 ? 'text-emerald' : profitto < 0 ? 'text-red' : '');
     roiEl.textContent = (roi > 0 ? '+' : '') + roi.toFixed(1) + '% ROI';
     roiEl.className = 'kpi-sub ' + (roi > 0 ? 'text-emerald' : roi < 0 ? 'text-red' : '');
 
-    // Elenco movimenti ricariche/prelievi
-    document.getElementById('txToggleLabel').textContent = '📋 Movimenti Conto (' + txs.length + ')';
+    document.getElementById('txToggleLabel').textContent = '📋 Movimenti Conto (' + movs.length + ')';
     document.getElementById('txToggleArrow').textContent = state.txListOpen ? '▲' : '▼';
     var listEl = document.getElementById('txListContainer');
     listEl.classList.toggle('hidden', !state.txListOpen);
 
     if (state.txListOpen) {
-      if (txs.length === 0) {
+      if (movs.length === 0) {
         listEl.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:8px;">Nessuna ricarica o prelievo registrato.</div>';
       } else {
-        var sortedTx = txs.slice().sort(function (a, b) {
+        var sortedTx = movs.slice().sort(function (a, b) {
           var da = String(a.date || ''), db = String(b.date || '');
           if (da !== db) return db.localeCompare(da);
           return String(b.id || '').localeCompare(String(a.id || ''));
         });
         listEl.innerHTML = sortedTx.map(function (tx) {
           var isDep = tx.type === 'deposit';
-          var label = tx.note ? esc(tx.note) : (isDep ? 'Ricarica conto' : 'Prelievo conto');
+          var label = tx.label ? esc(tx.label) : (isDep ? 'Ricarica conto' : 'Prelievo conto');
+          var dispDate = /^\d{4}-\d{2}-\d{2}$/.test(tx.date) ? formatIsoToIt(tx.date) : (tx.date || '');
           return ''
             + '<div class="tx-item">'
             +   '<div class="tx-meta">'
             +     '<span class="tx-note">' + (isDep ? '➕ ' : '➖ ') + label + '</span>'
-            +     '<span class="tx-date">' + esc(formatIsoToIt(tx.date) || tx.date) + '</span>'
+            +     '<span class="tx-date">' + esc(dispDate) + '</span>'
             +   '</div>'
             +   '<div class="tx-right">'
             +     '<span class="tx-amount ' + (isDep ? 'text-emerald' : 'text-amber') + '">' + (isDep ? '+' : '-') + fmtEur(tx.amount) + '</span>'
@@ -2177,7 +2701,7 @@
     ws.innerHTML = state.section === 'active' ? buildActiveSectionHtml() : buildHistorySectionHtml();
   }
 
-  function buildMatchCardHtml(mt, slipId, slipTitle) {
+  function buildMatchCardHtml(mt, slipId, slipTitle, isSystemSlip) {
     var eff = getEffectiveOdds(mt);
     var showEff = (mt.status === 'half_won' || mt.status === 'push' || mt.status === 'half_lost');
     var effCls = 'odds-eff-badge' + (mt.status === 'push' ? ' push' : mt.status === 'half_lost' ? ' half-lost' : '');
@@ -2199,6 +2723,9 @@
       stHtml += '<button type="button" class="' + cls + '" onclick="BT.setMatchStatus(\'' + esc(slipId) + '\',\'' + esc(mt.id) + '\',\'' + st.id + '\')">' + st.label + '</button>';
     }
 
+    var tagCls = 'slip-tag' + (isSystemSlip ? ' sys' : '');
+    var tagIcon = isSystemSlip ? '🧩 ' : '🎫 ';
+
     return ''
       + '<article class="match-card st-' + esc(mt.status) + '">'
       +   '<div class="match-top">'
@@ -2209,7 +2736,7 @@
       +       '</div>'
       +       '<div class="match-info">'
       +         '<div class="match-badges">'
-      +           (slipTitle ? '<span class="slip-tag">🎫 ' + esc(slipTitle) + '</span>' : '')
+      +           (slipTitle ? '<span class="' + tagCls + '">' + tagIcon + esc(slipTitle) + '</span>' : '')
       +           (mt.market ? '<span class="market-tag">' + esc(mt.market) + '</span>' : '')
       +         '</div>'
       +         '<div class="match-teams">' + esc(mt.home) + '<span class="vs">vs</span>' + esc(mt.away) + '</div>'
@@ -2232,11 +2759,86 @@
     var m = computeSlipMetrics(slip);
     var expanded = Boolean(state.expandedSlips[slip.id]);
 
-    var stripeCls = 'slip-stripe' + (m.outcome === 'LOST' ? ' lost' : m.outcome === 'CASHOUT' ? ' cashout' : '');
+    var stripeCls = 'slip-stripe'
+      + (m.status === 'lost' ? ' lost' : m.status === 'cashout' ? ' cashout' : m.status === 'partial' ? ' partial' : '');
+
     var pillHtml = '<span class="status-pill pill-active">🟢 In Corso</span>';
-    if (m.outcome === 'WON') pillHtml = '<span class="status-pill pill-won">🏆 Vinta</span>';
-    else if (m.outcome === 'LOST') pillHtml = '<span class="status-pill pill-lost">❌ Persa</span>';
-    else if (m.outcome === 'CASHOUT') pillHtml = '<span class="status-pill pill-cashout">💰 Cash Out ' + fmtEur(slip.cashout) + '</span>';
+    if (m.status === 'won') pillHtml = '<span class="status-pill pill-won">🏆 Vinta</span>';
+    else if (m.status === 'partial') pillHtml = '<span class="status-pill pill-partial">🧩 A Premio (Parz.)</span>';
+    else if (m.status === 'lost') pillHtml = '<span class="status-pill pill-lost">❌ Persa</span>';
+    else if (m.status === 'cashout') pillHtml = '<span class="status-pill pill-cashout">💰 Cash Out ' + fmtEur(slip.cashout) + '</span>';
+
+    var systemBadgeHtml = m.isSystem
+      ? '<span class="status-pill pill-system">🧩 ' + esc(m.systemLabel) + ' (max ' + m.maxErrors + ' err.)</span>'
+      : '';
+
+    // CLEAR SEMANTIC TOP SUMMARY: NEVER "X/Y concluse"
+    var topRecordParts = [m.wonCount + '/' + m.total + ' vinte'];
+    if (m.pushCount > 0) topRecordParts.push(m.pushCount + ' push');
+    if (!m.isHistory) {
+      if (m.liveCount > 0) topRecordParts.push('🔴 ' + m.liveCount + ' live');
+      if (m.pendingCount > 0) topRecordParts.push(m.pendingCount + ' attese');
+      if (m.isSystem && m.fullLostCount > 0) topRecordParts.push(m.fullLostCount + ' err.');
+    } else {
+      var unplayed = m.pendingCount + m.liveCount;
+      if (unplayed > 0) topRecordParts.push(unplayed + ' non disp.');
+    }
+    var topRecordText = topRecordParts.join(' · ');
+
+    // 3 KPI BOXES
+    var box1Sub = m.isSystem
+      ? (m.totalColumns + ' col. da ' + fmtEur(m.unitStake))
+      : ('Quota @' + m.totalOdds.toFixed(2));
+
+    var box2Html = '';
+    if (m.isSystem) {
+      var colCountShown = m.isHistory ? m.wonColumns : m.aliveColumns;
+      var colWord = m.isHistory ? 'vinte' : 'vive';
+      box2Html = '<div class="metric-mini">'
+        + '<span class="lbl">Colonne</span>'
+        + '<span class="val text-purple">' + colCountShown + '/' + m.totalColumns + ' ' + colWord + '</span>'
+        + '<span class="sub">Max ' + m.maxErrors + (m.maxErrors === 1 ? ' errore' : ' errori') + '</span>'
+        + '</div>';
+    } else {
+      box2Html = '<div class="metric-mini">'
+        + '<span class="lbl">Bonus</span>'
+        + '<span class="val text-emerald">+' + fmtEur(m.bonusAmount) + '</span>'
+        + '<span class="sub">' + slip.bonusPct + '%</span>'
+        + '</div>';
+    }
+
+    var box3Html = '';
+    if (!m.isHistory) {
+      var activeSub = m.isSystem
+        ? (m.aliveColumns + '/' + m.totalColumns + ' col. vive')
+        : (m.wonCount + '/' + m.total + ' vinte');
+      box3Html = '<div class="metric-mini">'
+        + '<span class="lbl">Potenziale</span>'
+        + '<span class="val text-emerald">' + fmtEur(m.potentialWin) + '</span>'
+        + '<span class="sub">' + esc(activeSub) + '</span>'
+        + '</div>';
+    } else {
+      var incassoValHtml = '';
+      if (m.status === 'lost') {
+        incassoValHtml = '<span class="val text-red strike">' + fmtEur(0) + '</span>';
+      } else if (m.status === 'cashout') {
+        incassoValHtml = '<span class="val text-amber">+' + fmtEur(m.realizedReturn) + '</span>';
+      } else if (m.status === 'partial') {
+        incassoValHtml = '<span class="val text-teal">+' + fmtEur(m.realizedReturn) + '</span>';
+      } else {
+        incassoValHtml = '<span class="val text-emerald">+' + fmtEur(m.realizedReturn) + '</span>';
+      }
+
+      var recTokens = [m.wonCount + 'V', m.lostCount + 'P'];
+      if (m.pushCount > 0) recTokens.push(m.pushCount + 'N');
+      if (m.pendingCount + m.liveCount > 0) recTokens.push((m.pendingCount + m.liveCount) + 'A');
+
+      box3Html = '<div class="metric-mini">'
+        + '<span class="lbl">Incasso</span>'
+        + incassoValHtml
+        + '<span class="sub">' + recTokens.join(' · ') + '</span>'
+        + '</div>';
+    }
 
     var matchesToShow = sortMatches(slip.matches);
     if (!isHistoryView) {
@@ -2244,7 +2846,7 @@
       matchesToShow = matchesToShow.filter(function (mt) {
         if (state.statusFilter === 'pending' && mt.status !== 'pending') return false;
         if (state.statusFilter === 'live' && mt.status !== 'live') return false;
-        if (state.hideSettled && isMatchSettled(mt.status)) return false;
+        if (state.hideSettled && isMatchConcluded(mt.status)) return false;
         if (state.search.trim() && !titleHit) {
           var q = state.search.trim().toLowerCase();
           if ((mt.home + ' ' + mt.away + ' ' + mt.market + ' ' + mt.pick).toLowerCase().indexOf(q) === -1) return false;
@@ -2253,14 +2855,10 @@
       });
     }
 
-    var winValHtml = m.outcome === 'CASHOUT'
-      ? '<span class="val text-amber">' + fmtEur(slip.cashout) + '</span>'
-      : '<span class="val ' + (m.outcome === 'LOST' ? 'text-red strike' : 'text-emerald') + '">' + fmtEur(m.potentialWin) + '</span>';
-
     var bodyHtml = '';
     if (expanded) {
       var cards = matchesToShow.length > 0
-        ? matchesToShow.map(function (mt) { return buildMatchCardHtml(mt, slip.id, ''); }).join('')
+        ? matchesToShow.map(function (mt) { return buildMatchCardHtml(mt, slip.id, '', m.isSystem); }).join('')
         : '<div class="preview-box" style="text-align:center;color:var(--text-muted);">Nessuna partita visibile con i filtri attuali.</div>';
 
       bodyHtml = ''
@@ -2271,16 +2869,16 @@
         +     '<button type="button" class="btn-secondary" onclick="BT.openEditSlipModal(\'' + esc(slip.id) + '\')">✏️ Modifica</button>'
         +     '<button type="button" class="btn-danger" onclick="BT.askDeleteSlip(\'' + esc(slip.id) + '\')">🗑️ Elimina</button>'
         +   '</div>'
-        +   (isHistoryView ? '<div style="font-size:11px;color:#fcd34d;">💡 Modifica qualsiasi esito o annulla il Cash Out: se la schedina torna attiva rientrerà subito in "🟢 In Corso".</div>' : '')
+        +   (isHistoryView ? '<div style="font-size:11px;color:#fcd34d;">💡 Modifica qualsiasi esito o annulla il Cash Out: se la giocata torna attiva rientrerà subito in "🟢 In Corso".</div>' : '')
         +   cards
         + '</div>';
     }
 
-    var wWon = m.total ? ((m.won + m.halfWon) / m.total) * 100 : 0;
-    var wLive = m.total ? (m.live / m.total) * 100 : 0;
-    var wPush = m.total ? (m.pushCnt / m.total) * 100 : 0;
-    var wHalfLost = m.total ? (m.halfLost / m.total) * 100 : 0;
-    var wLost = m.total ? (m.lost / m.total) * 100 : 0;
+    // Proportional multi-segment progress bar
+    var wWon = m.total ? (m.wonCount / m.total) * 100 : 0;
+    var wPushHalf = m.total ? ((m.pushCount + m.halfLostCount) / m.total) * 100 : 0;
+    var wLost = m.total ? (m.fullLostCount / m.total) * 100 : 0;
+    var wPendLive = Math.max(0, 100 - wWon - wPushHalf - wLost);
 
     return ''
       + '<div class="slip-card">'
@@ -2290,24 +2888,24 @@
       +       '<div>'
       +         '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
       +           pillHtml
+      +           systemBadgeHtml
       +           (slip.bonusPct > 0 ? '<span class="status-pill pill-cashout">+' + slip.bonusPct + '% Bonus</span>' : '')
-      +           '<span style="font-size:11px;color:var(--text-muted);font-weight:700;">' + m.settledAlive + '/' + m.total + ' concluse</span>'
+      +           '<span style="font-size:11px;color:#cbd5e1;font-weight:800;">' + esc(topRecordText) + '</span>'
       +         '</div>'
       +         '<h3 class="slip-title">' + esc(slip.title) + '</h3>'
       +       '</div>'
       +       '<span style="font-size:14px;color:var(--text-muted);padding:2px 4px;">' + (expanded ? '▲' : '▼') + '</span>'
       +     '</div>'
       +     '<div class="slip-metrics">'
-      +       '<div class="metric-mini"><span class="lbl">Puntata</span><span class="val">' + fmtEur(slip.stake) + '</span><span class="sub">Quota @' + m.totalOdds.toFixed(2) + '</span></div>'
-      +       '<div class="metric-mini"><span class="lbl">Bonus</span><span class="val text-emerald">+' + fmtEur(m.bonusAmount) + '</span><span class="sub">' + slip.bonusPct + '%</span></div>'
-      +       '<div class="metric-mini"><span class="lbl">' + (m.outcome === 'CASHOUT' ? 'Incassato' : 'Potenziale') + '</span>' + winValHtml + '<span class="sub">' + m.progressPct + '% compl.</span></div>'
+      +       '<div class="metric-mini"><span class="lbl">Puntata</span><span class="val">' + fmtEur(slip.stake) + '</span><span class="sub">' + esc(box1Sub) + '</span></div>'
+      +       box2Html
+      +       box3Html
       +     '</div>'
       +     '<div class="progress-track">'
       +       '<div style="width:' + wWon + '%;background:var(--emerald);"></div>'
-      +       '<div style="width:' + wLive + '%;background:var(--sky);"></div>'
-      +       '<div style="width:' + wPush + '%;background:#94a3b8;"></div>'
-      +       '<div style="width:' + wHalfLost + '%;background:var(--orange);"></div>'
+      +       '<div style="width:' + wPushHalf + '%;background:var(--amber);"></div>'
       +       '<div style="width:' + wLost + '%;background:var(--red);"></div>'
+      +       '<div style="width:' + wPendLive + '%;background:#263842;"></div>'
       +     '</div>'
       +   '</div>'
       +   bodyHtml
@@ -2323,7 +2921,7 @@
         + '<div class="empty-state">'
         +   '<div class="empty-icon">⚽</div>'
         +   '<h2 class="empty-title">' + (histCount > 0 ? 'Nessuna schedina In Corso' : 'Nessuna schedina salvata') + '</h2>'
-        +   '<p class="empty-desc">' + (histCount > 0 ? 'Tutte le tue schedine sono nello Storico. Importa una nuova giocata oppure apri lo Storico.' : 'Tocca "+ Importa" per incollare il testo della tua schedina e monitorare quote e orari.') + '</p>'
+        +   '<p class="empty-desc">' + (histCount > 0 ? 'Tutte le tue schedine sono nello Storico. Importa una nuova giocata oppure apri lo Storico.' : 'Tocca "+ Importa" per incollare il testo di una multipla o di un sistema.') + '</p>'
         +   '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">'
         +     '<button type="button" class="btn-primary" onclick="BT.openImportModal(\'text\')">+ Importa Schedina</button>'
         +     (histCount > 0 ? '<button type="button" class="btn-secondary" onclick="BT.setSection(\'history\')">🗂️ Apri Storico (' + histCount + ')</button>' : '')
@@ -2336,7 +2934,7 @@
       var ms = activeSlips[i].matches || [];
       for (var j = 0; j < ms.length; j++) {
         totalMatchesCnt++;
-        if (isMatchSettled(ms[j].status)) settledCnt++;
+        if (isMatchConcluded(ms[j].status)) settledCnt++;
         if (ms[j].status === 'pending') pendingCnt++;
         if (ms[j].status === 'live') liveCnt++;
       }
@@ -2370,10 +2968,12 @@
       var allItems = [];
       for (var s = 0; s < activeSlips.length; s++) {
         var sl = activeSlips[s];
+        var slMetrics = computeSlipMetrics(sl);
+        var badgeLabel = slMetrics.isSystem ? (sl.title + ' · ' + slMetrics.systemLabel.replace('SISTEMA ', '')) : sl.title;
         for (var k = 0; k < sl.matches.length; k++) {
           var mt = sl.matches[k];
           if (!matchPassesActiveFilters(mt, sl.title)) continue;
-          allItems.push({ match: mt, slipId: sl.id, slipTitle: sl.title });
+          allItems.push({ match: mt, slipId: sl.id, slipTitle: badgeLabel, isSystem: slMetrics.isSystem });
         }
       }
 
@@ -2401,7 +3001,7 @@
           var grp = groups[order[d]];
           bodyHtml += '<div class="day-group">'
             + '<div class="day-header"><span>📅 ' + esc(grp.label) + '</span><span class="text-emerald">' + grp.items.length + (grp.items.length === 1 ? ' partita' : ' partite') + '</span></div>'
-            + grp.items.map(function (it) { return buildMatchCardHtml(it.match, it.slipId, it.slipTitle); }).join('')
+            + grp.items.map(function (it) { return buildMatchCardHtml(it.match, it.slipId, it.slipTitle, it.isSystem); }).join('')
             + '</div>';
         }
       }
@@ -2413,7 +3013,7 @@
         return sl.matches.some(function (mt) {
           if (state.statusFilter === 'pending' && mt.status !== 'pending') return false;
           if (state.statusFilter === 'live' && mt.status !== 'live') return false;
-          if (state.hideSettled && isMatchSettled(mt.status)) return false;
+          if (state.hideSettled && isMatchConcluded(mt.status)) return false;
           if (q && !titleHit) return (mt.home + ' ' + mt.away + ' ' + mt.market + ' ' + mt.pick).toLowerCase().indexOf(q) >= 0;
           return true;
         });
@@ -2431,17 +3031,17 @@
     var histSlips = state.slips.filter(function (s) { return computeSlipMetrics(s).isHistory; });
     var cWon = 0, cLost = 0, cCo = 0;
     for (var i = 0; i < histSlips.length; i++) {
-      var out = computeSlipMetrics(histSlips[i]).outcome;
-      if (out === 'WON') cWon++;
-      else if (out === 'LOST') cLost++;
-      else if (out === 'CASHOUT') cCo++;
+      var st = computeSlipMetrics(histSlips[i]).status;
+      if (st === 'won' || st === 'partial') cWon++;
+      else if (st === 'lost') cLost++;
+      else if (st === 'cashout') cCo++;
     }
 
     var filtered = histSlips.filter(function (s) {
-      var out = computeSlipMetrics(s).outcome;
-      if (state.historyFilter === 'won') return out === 'WON';
-      if (state.historyFilter === 'lost') return out === 'LOST';
-      if (state.historyFilter === 'cashout') return out === 'CASHOUT';
+      var st = computeSlipMetrics(s).status;
+      if (state.historyFilter === 'won') return st === 'won' || st === 'partial';
+      if (state.historyFilter === 'lost') return st === 'lost';
+      if (state.historyFilter === 'cashout') return st === 'cashout';
       return true;
     });
 
@@ -2454,14 +3054,47 @@
       + '</div>';
 
     if (filtered.length === 0) {
-      return chips + '<div class="empty-state"><div class="empty-icon">🗂️</div><h2 class="empty-title">Nessuna schedina nello Storico</h2><p class="empty-desc">Le schedine Vinte, Perse o in Cash Out vengono spostate qui automaticamente e restano sempre modificabili.</p></div>';
+      return chips + '<div class="empty-state"><div class="empty-icon">🗂️</div><h2 class="empty-title">Nessuna schedina nello Storico</h2><p class="empty-desc">Le multiple e i sistemi conclusi vengono spostati qui automaticamente e restano sempre modificabili.</p></div>';
     }
 
     return chips + filtered.map(function (sl) { return buildSlipCardHtml(sl, true); }).join('');
   }
 
   // =========================================================================
-  // 9. AZIONI UTENTE & GESTIONE SICURA MODALI (RIPRISTINO SCROLL GARANTITO)
+  // 10. HELPER UI CONFIGURATORE SISTEMA (IMPORT & MODIFICA)
+  // =========================================================================
+  function buildSystemPillsHtml(nMatches, selectedSizes, totalStake, toggleFnName) {
+    if (nMatches < 2) {
+      return '<div style="font-size:11px;color:var(--text-muted);">Servono almeno 2 partite per creare un sistema con errori.</div>';
+    }
+    var validSel = sanitizeSystemSizes(selectedSizes, nMatches);
+    if (validSel.length === 0) validSel = [nMatches - 1];
+
+    var totalCols = 0;
+    for (var s = 0; s < validSel.length; s++) totalCols += nCr(nMatches, validSel[s]);
+    var unitStake = totalCols > 0 ? (totalStake / totalCols) : 0;
+    var maxErr = Math.max(0, nMatches - validSel[0]);
+
+    var pills = '';
+    for (var k = 1; k < nMatches; k++) {
+      var cols = nCr(nMatches, k);
+      var isAct = validSel.indexOf(k) >= 0;
+      pills += '<button type="button" class="sys-k-btn ' + (isAct ? 'active' : '') + '" onclick="BT.' + toggleFnName + '(' + k + ')">'
+        + '<span>' + (isAct ? '☑' : '☐') + ' ' + getKName(k) + ' (' + k + '/' + nMatches + ')</span>'
+        + '<span style="opacity:0.8;">· ' + cols + ' col.</span>'
+        + '</button>';
+    }
+
+    return ''
+      + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;">'
+      +   '<span style="font-weight:800;color:#ddd6fe;">Seleziona combinazioni (su ' + nMatches + ' gare):</span>'
+      +   '<span style="color:#5eead4;font-weight:800;">' + totalCols + ' col. × ' + fmtEur(unitStake) + ' · Max ' + maxErr + (maxErr === 1 ? ' errore' : ' errori') + '</span>'
+      + '</div>'
+      + '<div class="sys-k-grid">' + pills + '</div>';
+  }
+
+  // =========================================================================
+  // 11. AZIONI UTENTE & MODALI
   // =========================================================================
   var pendingConfirmAction = null;
 
@@ -2477,46 +3110,48 @@
     },
 
     openBudgetModal: function () {
-      document.getElementById('inpStartingBudget').value = state.bankroll.startingBudget || 0;
+      document.getElementById('inpStartingBudget').value = state.bankroll.initialBudget || 0;
       this.openModal('budgetModal');
     },
 
     saveBudget: function (ev) {
       ev.preventDefault();
       var val = parseFloat(document.getElementById('inpStartingBudget').value);
-      state.bankroll.startingBudget = isNaN(val) || val < 0 ? 0 : val;
+      state.bankroll.initialBudget = isNaN(val) || val < 0 ? 0 : val;
       saveBankroll();
       this.closeModal('budgetModal');
       renderKpi();
-      showToast('🎯 Budget iniziale aggiornato: ' + fmtEur(state.bankroll.startingBudget));
+      showToast('🎯 Budget iniziale aggiornato: ' + fmtEur(state.bankroll.initialBudget));
     },
 
     openTxModal: function (type) {
-      var isDep = type === 'deposit';
-      document.getElementById('inpTxType').value = isDep ? 'deposit' : 'withdrawal';
+      var isDep = type !== 'withdraw' && type !== 'withdrawal';
+      document.getElementById('inpTxType').value = isDep ? 'deposit' : 'withdraw';
       document.getElementById('txModalTitle').textContent = isDep ? '➕ Ricarica Conto' : '➖ Prelievo Conto';
       document.getElementById('inpTxAmount').value = '';
       document.getElementById('inpTxDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('inpTxNote').value = '';
-      document.getElementById('inpTxNote').placeholder = isDep ? 'Es. Ricarica bet365' : 'Es. Prelievo su carta';
+      document.getElementById('inpTxNote').placeholder = isDep ? 'Es. Ricarica conto' : 'Es. Prelievo conto';
       document.getElementById('btnSaveTx').textContent = isDep ? 'Salva Ricarica' : 'Salva Prelievo';
       this.openModal('txModal');
     },
 
     saveTx: function (ev) {
       ev.preventDefault();
-      var type = document.getElementById('inpTxType').value === 'withdrawal' ? 'withdrawal' : 'deposit';
+      var type = document.getElementById('inpTxType').value === 'withdraw' ? 'withdraw' : 'deposit';
       var amount = parseFloat(document.getElementById('inpTxAmount').value);
       var date = document.getElementById('inpTxDate').value || new Date().toISOString().slice(0, 10);
       var note = document.getElementById('inpTxNote').value.trim();
       if (isNaN(amount) || amount <= 0) return;
 
-      state.bankroll.transactions.unshift({
+      var label = note || (type === 'deposit' ? 'Ricarica conto' : 'Prelievo conto');
+      state.bankroll.movements.unshift({
         id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         type: type,
         amount: amount,
-        date: date,
-        note: note
+        label: label,
+        note: label,
+        date: date
       });
       state.txListOpen = true;
       saveBankroll();
@@ -2526,7 +3161,7 @@
     },
 
     deleteTx: function (txId) {
-      state.bankroll.transactions = state.bankroll.transactions.filter(function (t) { return t.id !== txId; });
+      state.bankroll.movements = state.bankroll.movements.filter(function (t) { return t.id !== txId; });
       saveBankroll();
       renderKpi();
       showToast('🗑️ Movimento eliminato');
@@ -2585,7 +3220,7 @@
       }
       if (!slip) return;
 
-      var wasHistory = computeSlipMetrics(slip).isHistory;
+      var before = computeSlipMetrics(slip);
       for (var j = 0; j < slip.matches.length; j++) {
         if (slip.matches[j].id === matchId) {
           slip.matches[j].status = newStatus;
@@ -2593,15 +3228,18 @@
         }
       }
 
-      var mAfter = computeSlipMetrics(slip);
+      var after = computeSlipMetrics(slip);
       saveSlips();
       renderAll();
 
-      if (!wasHistory && mAfter.isHistory) {
-        if (mAfter.outcome === 'WON') showToast('🏆 Schedina VINTA! Spostata in Storico');
-        else if (mAfter.outcome === 'LOST') showToast('🗂️ Schedina Persa: spostata in Storico');
-      } else if (wasHistory && !mAfter.isHistory) {
-        showToast('🟢 Schedina tornata In Corso!');
+      if (!before.isHistory && after.isHistory) {
+        if (after.status === 'won') showToast('🏆 Giocata VINTA! (+' + fmtEur(after.realizedReturn) + ')');
+        else if (after.status === 'partial') showToast('🧩 Sistema a Premio! Incasso ' + fmtEur(after.realizedReturn));
+        else if (after.status === 'lost') showToast('🗂️ Schedina Persa: spostata in Storico');
+      } else if (!after.isHistory && after.isSystem && newStatus === 'lost' && after.aliveColumns > 0) {
+        showToast('🧩 Errore assorbito: ' + after.aliveColumns + '/' + after.totalColumns + ' colonne vive (' + fmtEur(after.potentialWin) + ')');
+      } else if (before.isHistory && !after.isHistory) {
+        showToast('🟢 Schedina riaperta e tornata In Corso!');
       }
     },
 
@@ -2616,13 +3254,13 @@
     closeModal: function (id) {
       var el = document.getElementById(id);
       if (el) el.classList.remove('open');
-      // Ripristina sempre lo scroll del body se nessuna modale è aperta
       var anyOpen = document.querySelector('.modal-backdrop.open');
       if (!anyOpen) document.body.style.overflow = '';
     },
 
-    // IMPORTA
+    // ----- IMPORTAZIONE CON RILEVAMENTO SISTEMA -----
     openImportModal: function (tab) {
+      state.impDraft = { isSystem: false, systemSizes: [], manualOverrideMode: false };
       this.setImportTab(tab || 'text');
       this.updateImportPreview();
       this.openModal('importModal');
@@ -2638,6 +3276,37 @@
 
     clearImportText: function () {
       document.getElementById('importTextArea').value = '';
+      state.impDraft = { isSystem: false, systemSizes: [], manualOverrideMode: false };
+      this.updateImportPreview();
+    },
+
+    onImportTextInput: function () {
+      state.impDraft.manualOverrideMode = false;
+      this.updateImportPreview();
+    },
+
+    setImportPlayMode: function (isSys) {
+      var parsed = parseBetText(document.getElementById('importTextArea').value);
+      var n = parsed ? parsed.matches.length : 0;
+      state.impDraft.manualOverrideMode = true;
+      state.impDraft.isSystem = Boolean(isSys && n >= 2);
+      if (state.impDraft.isSystem && state.impDraft.systemSizes.length === 0 && n >= 2) {
+        state.impDraft.systemSizes = (parsed && parsed.systemSizes.length > 0) ? parsed.systemSizes : [n - 1];
+      }
+      this.updateImportPreview();
+    },
+
+    toggleImportSysK: function (k) {
+      var parsed = parseBetText(document.getElementById('importTextArea').value);
+      var n = parsed ? parsed.matches.length : 0;
+      var cur = sanitizeSystemSizes(state.impDraft.systemSizes, n);
+      var idx = cur.indexOf(k);
+      if (idx >= 0) {
+        if (cur.length > 1) cur.splice(idx, 1);
+      } else {
+        cur.push(k);
+      }
+      state.impDraft.systemSizes = sanitizeSystemSizes(cur, n);
       this.updateImportPreview();
     },
 
@@ -2645,9 +3314,12 @@
       var raw = document.getElementById('importTextArea').value;
       var box = document.getElementById('importPreview');
       var btn = document.getElementById('btnSaveParsed');
+      var typeRow = document.getElementById('impTypeRow');
+      var sysBox = document.getElementById('impSystemConfigBox');
       var parsed = parseBetText(raw);
 
       if (!parsed || parsed.matches.length === 0) {
+        typeRow.classList.add('hidden');
         box.className = 'preview-box';
         box.innerHTML = raw.trim()
           ? '<span style="color:#fca5a5;">Nessuna partita riconosciuta. Controlla il formato del testo.</span>'
@@ -2657,20 +3329,57 @@
         return;
       }
 
-      var temp = normalizeSlip(parsed, 0);
+      var n = parsed.matches.length;
+      if (!state.impDraft.manualOverrideMode) {
+        state.impDraft.isSystem = parsed.isSystem && n >= 2;
+        state.impDraft.systemSizes = parsed.isSystem ? parsed.systemSizes : (n >= 2 ? [n - 1] : []);
+      } else {
+        state.impDraft.systemSizes = sanitizeSystemSizes(state.impDraft.systemSizes, n);
+        if (state.impDraft.isSystem && state.impDraft.systemSizes.length === 0 && n >= 2) {
+          state.impDraft.systemSizes = [n - 1];
+        }
+      }
+
+      if (n >= 2) {
+        typeRow.classList.remove('hidden');
+        document.getElementById('impModeMulti').className = 'view-btn' + (!state.impDraft.isSystem ? ' active' : '');
+        document.getElementById('impModeSys').className = 'view-btn' + (state.impDraft.isSystem ? ' active' : '');
+        if (state.impDraft.isSystem) {
+          sysBox.classList.remove('hidden');
+          sysBox.innerHTML = buildSystemPillsHtml(n, state.impDraft.systemSizes, parsed.stake, 'toggleImportSysK');
+        } else {
+          sysBox.classList.add('hidden');
+        }
+      } else {
+        typeRow.classList.add('hidden');
+      }
+
+      var temp = normalizeSlip({
+        title: parsed.title,
+        stake: parsed.stake,
+        bonusPct: parsed.bonusPct,
+        isSystem: state.impDraft.isSystem,
+        systemSizes: state.impDraft.isSystem ? state.impDraft.systemSizes : [],
+        matches: parsed.matches
+      }, 0);
+
       var m = computeSlipMetrics(temp);
       var list = parsed.matches.map(function (mt) {
         return '<li><span>' + esc(mt.time) + ' · ' + esc(mt.home) + ' - ' + esc(mt.away) + ' (' + esc(mt.pick) + ')</span><strong class="text-amber">@' + fmtOdds(mt.odds) + '</strong></li>';
       }).join('');
 
+      var modeHeader = m.isSystem
+        ? '🧩 ' + esc(m.systemLabel) + ' (' + m.totalColumns + ' col. × ' + fmtEur(m.unitStake) + ', max ' + m.maxErrors + ' err.)'
+        : '🎯 Multipla Secca (@' + m.totalOdds.toFixed(2) + ')';
+
       box.className = 'preview-box ok';
       box.innerHTML = ''
-        + '<div style="font-weight:800;color:#6ee7b7;margin-bottom:4px;">✅ ' + parsed.matches.length + ' partite riconosciute — ' + esc(parsed.title) + '</div>'
+        + '<div style="font-weight:800;color:#6ee7b7;margin-bottom:4px;">✅ ' + n + ' partite — ' + esc(parsed.title) + '</div>'
+        + '<div style="font-size:11px;font-weight:800;color:#ddd6fe;margin-bottom:4px;">' + modeHeader + '</div>'
         + '<div style="display:flex;gap:10px;flex-wrap:wrap;color:#e2e8f0;">'
         +   '<span>Puntata: <strong>' + fmtEur(parsed.stake) + '</strong></span>'
-        +   '<span>Quota: <strong>@' + m.totalOdds.toFixed(2) + '</strong></span>'
         +   (parsed.bonusPct > 0 ? '<span>Bonus: <strong>+' + parsed.bonusPct + '%</strong></span>' : '')
-        +   '<span>Vincita: <strong class="text-emerald">' + fmtEur(m.potentialWin) + '</strong></span>'
+        +   '<span>Vincita Potenziale: <strong class="text-emerald">' + fmtEur(m.potentialWin) + '</strong></span>'
         + '</div>'
         + '<ul class="preview-list">' + list + '</ul>';
 
@@ -2685,12 +3394,18 @@
         showToast('Nessuna partita valida da importare');
         return;
       }
+      var useSys = Boolean(state.impDraft.isSystem && parsed.matches.length >= 2);
+      var sysSizes = useSys ? sanitizeSystemSizes(state.impDraft.systemSizes, parsed.matches.length) : [];
+
       var newSlip = normalizeSlip({
         id: 'slip_' + Date.now(),
         title: parsed.title,
         stake: parsed.stake,
         bonusPct: parsed.bonusPct,
-        cashout: 0,
+        cashout: null,
+        hasCashout: false,
+        isSystem: useSys,
+        systemSizes: sysSizes,
         createdAt: Date.now(),
         matches: parsed.matches
       }, 0);
@@ -2702,7 +3417,7 @@
       document.getElementById('importTextArea').value = '';
       this.closeModal('importModal');
       renderAll();
-      showToast('✅ Schedina "' + newSlip.title + '" salvata!');
+      showToast((newSlip.isSystem ? '🧩 Sistema "' : '✅ Schedina "') + newSlip.title + '" salvata!');
     },
 
     saveManualSlip: function (ev) {
@@ -2717,7 +3432,10 @@
         title: title,
         stake: stake,
         bonusPct: bonus,
-        cashout: 0,
+        cashout: null,
+        hasCashout: false,
+        isSystem: false,
+        systemSizes: [],
         createdAt: Date.now(),
         matches: []
       }, 0);
@@ -2734,7 +3452,7 @@
       showToast('✅ Schedina creata! Aggiungi le partite.');
     },
 
-    // MODIFICA / AGGIUNGI PARTITA
+    // ----- MODIFICA / AGGIUNGI PARTITA -----
     openMatchModal: function (slipId, matchId) {
       var slip = null;
       for (var i = 0; i < state.slips.length; i++) {
@@ -2769,9 +3487,9 @@
         document.getElementById('emAway').value = '';
         document.getElementById('emPick').value = '';
         document.getElementById('emMarket').value = '';
-        document.getElementById('emDate').value = 'Lun 7 Dic';
-        document.getElementById('emTime').value = '20:45';
-        document.getElementById('emOdds').value = '1.30';
+        document.getElementById('emDate').value = 'Giov 10 Dic';
+        document.getElementById('emTime').value = '21:00';
+        document.getElementById('emOdds').value = '1.35';
         document.getElementById('emStatus').value = 'pending';
         delBtn.classList.add('hidden');
       }
@@ -2810,6 +3528,12 @@
       }
 
       slip.matches = sortMatches(slip.matches);
+      if (slip.isSystem) {
+        slip.systemSizes = sanitizeSystemSizes(slip.systemSizes, slip.matches.length);
+        if (slip.systemSizes.length === 0 && slip.matches.length >= 2) {
+          slip.systemSizes = [slip.matches.length - 1];
+        }
+      }
       saveSlips();
       this.closeModal('matchModal');
       renderAll();
@@ -2822,7 +3546,13 @@
       if (!slipId || !matchId) return;
       for (var i = 0; i < state.slips.length; i++) {
         if (state.slips[i].id === slipId) {
-          state.slips[i].matches = state.slips[i].matches.filter(function (m) { return m.id !== matchId; });
+          var sl = state.slips[i];
+          sl.matches = sl.matches.filter(function (m) { return m.id !== matchId; });
+          if (sl.isSystem) {
+            sl.systemSizes = sanitizeSystemSizes(sl.systemSizes, sl.matches.length);
+            if (sl.matches.length < 2) { sl.isSystem = false; sl.systemSizes = []; }
+            else if (sl.systemSizes.length === 0) sl.systemSizes = [sl.matches.length - 1];
+          }
           break;
         }
       }
@@ -2832,18 +3562,73 @@
       showToast('Partita eliminata');
     },
 
-    // MODIFICA SCHEDINA
+    // ----- MODIFICA SCHEDINA / CONVERSIONE SISTEMA / RETTIFICA VINCITA -----
     openEditSlipModal: function (slipId) {
       var slip = null;
       for (var i = 0; i < state.slips.length; i++) {
         if (state.slips[i].id === slipId) { slip = state.slips[i]; break; }
       }
       if (!slip) return;
+
       document.getElementById('esSlipId').value = slip.id;
       document.getElementById('esTitle').value = slip.title;
       document.getElementById('esStake').value = slip.stake;
       document.getElementById('esBonus').value = slip.bonusPct;
+      document.getElementById('esPayoutOverride').value =
+        (slip.payoutOverride !== null && slip.payoutOverride !== undefined) ? slip.payoutOverride : '';
+
+      var n = slip.matches.length;
+      state.editDraft = {
+        isSystem: Boolean(slip.isSystem && n >= 2),
+        systemSizes: slip.isSystem && slip.systemSizes.length > 0 ? slip.systemSizes.slice() : (n >= 2 ? [n - 1] : []),
+        matchCount: n
+      };
+
+      this.refreshEditSystemUI();
       this.openModal('editSlipModal');
+    },
+
+    setEditPlayMode: function (isSys) {
+      var n = state.editDraft.matchCount;
+      state.editDraft.isSystem = Boolean(isSys && n >= 2);
+      if (state.editDraft.isSystem && state.editDraft.systemSizes.length === 0 && n >= 2) {
+        state.editDraft.systemSizes = [n - 1];
+      }
+      this.refreshEditSystemUI();
+    },
+
+    toggleEditSysK: function (k) {
+      var n = state.editDraft.matchCount;
+      var cur = sanitizeSystemSizes(state.editDraft.systemSizes, n);
+      var idx = cur.indexOf(k);
+      if (idx >= 0) {
+        if (cur.length > 1) cur.splice(idx, 1);
+      } else {
+        cur.push(k);
+      }
+      state.editDraft.systemSizes = sanitizeSystemSizes(cur, n);
+      this.refreshEditSystemUI();
+    },
+
+    refreshEditSystemUI: function () {
+      var n = state.editDraft.matchCount;
+      var wrap = document.getElementById('esSystemWrap');
+      var sysBox = document.getElementById('esSystemConfigBox');
+      if (n < 2) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      document.getElementById('esModeMulti').className = 'view-btn' + (!state.editDraft.isSystem ? ' active' : '');
+      document.getElementById('esModeSys').className = 'view-btn' + (state.editDraft.isSystem ? ' active' : '');
+
+      if (state.editDraft.isSystem) {
+        var stVal = parseFloat(document.getElementById('esStake').value) || 0;
+        sysBox.classList.remove('hidden');
+        sysBox.innerHTML = buildSystemPillsHtml(n, state.editDraft.systemSizes, stVal, 'toggleEditSysK');
+      } else {
+        sysBox.classList.add('hidden');
+      }
     },
 
     saveEditSlip: function (ev) {
@@ -2851,9 +3636,28 @@
       var slipId = document.getElementById('esSlipId').value;
       for (var i = 0; i < state.slips.length; i++) {
         if (state.slips[i].id === slipId) {
-          state.slips[i].title = document.getElementById('esTitle').value.trim() || state.slips[i].title;
-          state.slips[i].stake = parseFloat(document.getElementById('esStake').value) || 0;
-          state.slips[i].bonusPct = parseFloat(document.getElementById('esBonus').value) || 0;
+          var sl = state.slips[i];
+          sl.title = document.getElementById('esTitle').value.trim() || sl.title;
+          sl.stake = parseFloat(document.getElementById('esStake').value) || 0;
+          sl.bonusPct = parseFloat(document.getElementById('esBonus').value) || 0;
+          sl.bonus = sl.bonusPct;
+
+          var rawOv = document.getElementById('esPayoutOverride').value.trim();
+          if (rawOv === '') {
+            sl.payoutOverride = null;
+          } else {
+            var ovNum = parseFloat(rawOv);
+            sl.payoutOverride = (!isNaN(ovNum) && ovNum >= 0) ? ovNum : null;
+          }
+
+          if (state.editDraft.isSystem && sl.matches.length >= 2) {
+            sl.isSystem = true;
+            sl.systemSizes = sanitizeSystemSizes(state.editDraft.systemSizes, sl.matches.length);
+            if (sl.systemSizes.length === 0) sl.systemSizes = [sl.matches.length - 1];
+          } else {
+            sl.isSystem = false;
+            sl.systemSizes = [];
+          }
           break;
         }
       }
@@ -2863,35 +3667,49 @@
       showToast('✅ Schedina aggiornata');
     },
 
-    // CASH OUT
+    // ----- CASH OUT -----
     openCashoutModal: function (slipId) {
       var slip = null;
       for (var i = 0; i < state.slips.length; i++) {
         if (state.slips[i].id === slipId) { slip = state.slips[i]; break; }
       }
       if (!slip) return;
+      var hasCo = slip.cashout !== null && slip.cashout !== undefined;
       document.getElementById('coSlipId').value = slip.id;
-      document.getElementById('coAmount').value = slip.cashout > 0 ? slip.cashout : slip.stake;
-      document.getElementById('btnRemoveCashout').classList.toggle('hidden', !(slip.cashout > 0));
+      document.getElementById('coAmount').value = hasCo ? slip.cashout : slip.stake;
+      document.getElementById('btnRemoveCashout').classList.toggle('hidden', !hasCo);
       this.openModal('cashoutModal');
     },
 
     saveCashout: function () {
       var slipId = document.getElementById('coSlipId').value;
-      var val = parseFloat(document.getElementById('coAmount').value) || 0;
+      var rawVal = document.getElementById('coAmount').value;
+      var val = parseFloat(rawVal);
+      if (isNaN(val) || val < 0) {
+        showToast('Inserisci un importo valido');
+        return;
+      }
       for (var i = 0; i < state.slips.length; i++) {
-        if (state.slips[i].id === slipId) { state.slips[i].cashout = val > 0 ? val : 0; break; }
+        if (state.slips[i].id === slipId) {
+          state.slips[i].cashout = val;
+          state.slips[i].hasCashout = true;
+          break;
+        }
       }
       saveSlips();
       this.closeModal('cashoutModal');
       renderAll();
-      showToast(val > 0 ? '💰 Cash Out salvato! Spostata in Storico' : '🟢 Cash Out rimosso');
+      showToast('💰 Cash Out (' + fmtEur(val) + ') salvato in Storico');
     },
 
     removeCashout: function () {
       var slipId = document.getElementById('coSlipId').value;
       for (var i = 0; i < state.slips.length; i++) {
-        if (state.slips[i].id === slipId) { state.slips[i].cashout = 0; break; }
+        if (state.slips[i].id === slipId) {
+          state.slips[i].cashout = null;
+          state.slips[i].hasCashout = false;
+          break;
+        }
       }
       saveSlips();
       this.closeModal('cashoutModal');
@@ -2899,7 +3717,7 @@
       showToast('🟢 Cash Out annullato: schedina riaperta');
     },
 
-    // CONFERMA PERSONALIZZATA
+    // ----- CONFERMA PERSONALIZZATA -----
     openConfirm: function (title, msg, onConfirm) {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMsg').textContent = msg;
@@ -2925,7 +3743,7 @@
       });
     },
 
-    // IMPOSTAZIONI & BACKUP
+    // ----- IMPOSTAZIONI & BACKUP -----
     openSettingsModal: function () {
       this.openModal('settingsModal');
     },
@@ -2974,9 +3792,9 @@
             state.slips = rec;
             saveSlips();
           }
-          if (parsed && parsed.bankroll && typeof parsed.bankroll === 'object') {
-            state.bankroll.startingBudget = Number(parsed.bankroll.startingBudget) || 0;
-            state.bankroll.transactions = Array.isArray(parsed.bankroll.transactions) ? parsed.bankroll.transactions : [];
+          var recBank = parsed && parsed.bankroll ? extractBankrollFromObject(parsed.bankroll) : extractBankrollFromObject(parsed);
+          if (recBank) {
+            state.bankroll = recBank;
             saveBankroll();
           }
           BT.closeModal('settingsModal');
@@ -2992,20 +3810,20 @@
 
     askResetAll: function () {
       this.closeModal('settingsModal');
-      this.openConfirm('Svuota tutte le schedine', 'Questa azione eliminerà tutte le schedine salvate su questo dispositivo. Hai già scaricato un backup JSON?', function () {
+      this.openConfirm('Svuota tutte le schedine', 'Questa azione eliminerà tutte le schedine salvate su questo dispositivo (il saldo iniziale e i movimenti conto resteranno intatti).', function () {
         state.slips = [];
         saveSlips();
         renderAll();
-        showToast('Archivio svuotato');
+        showToast('Archivio schedine svuotato');
       });
     }
   };
 
   // =========================================================================
-  // 10. BOOTSTRAP
+  // 12. BOOTSTRAP
   // =========================================================================
   loadPrefs();
-  loadBankroll();
+  state.bankroll = loadAndMigrateBankroll();
   state.slips = loadAndMigrateSlips();
   renderAll();
 })();
