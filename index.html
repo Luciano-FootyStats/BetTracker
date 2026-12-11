@@ -760,6 +760,12 @@
     border-color: rgba(167, 139, 250, 0.45);
   }
 
+  .slip-tag.dead {
+    background: var(--red-dim);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+
   .market-tag {
     font-size: 11px;
     font-weight: 600;
@@ -1928,7 +1934,6 @@
     if (isNaN(bonusPct) || bonusPct < 0) bonusPct = 0;
 
     // Cashout normalization: null = active/no cashout, >=0 = cashed out
-    // Backward compat: previous versions stored cashout: 0 when NOT cashed out!
     var cashout = null;
     if (s.hasCashout === true && s.cashout != null) {
       var coExplicit = parseFloat(String(s.cashout).replace(',', '.'));
@@ -2104,7 +2109,6 @@
       }
     }
 
-    // Separate keys check
     var sepInit = safeGet('bettracker_pro_initial_budget');
     var sepMovs = safeGet('bettracker_pro_movements');
     if (sepInit !== null || sepMovs !== null) {
@@ -2150,6 +2154,8 @@
 
   // =========================================================================
   // 5. MOTORE MATEMATICO (MULTIPLA SECCA + SISTEMI INTEGRALI + ASIAN SPLIT)
+  //    REGOLA DI SEZIONE: resta in "In Corso" finché ci sono partite Attesa/Live
+  //    (a meno di Cash Out esplicito), anche se già matematicamente persa!
   // =========================================================================
   function getEffectiveOdds(match) {
     var q = Number(match.odds) || 1;
@@ -2195,7 +2201,8 @@
       else pendingCount++;
     }
 
-    var allConcluded = total > 0 && (pendingCount === 0 && liveCount === 0);
+    var remainingCount = pendingCount + liveCount;
+    var allConcluded = total > 0 && remainingCount === 0;
     var stake = Number(slip.stake) || 0;
     var bonusPct = Number(slip.bonusPct != null ? slip.bonusPct : slip.bonus) || 0;
     var hasCashout = slip.cashout !== null && slip.cashout !== undefined && !isNaN(Number(slip.cashout)) && Number(slip.cashout) >= 0;
@@ -2252,22 +2259,27 @@
       }
 
       var sysStatus = 'active'; // 'active' | 'won' | 'partial' | 'lost' | 'cashout'
-      var isSettled = false;
+      var isOutcomeDecided = false; // financial settlement (ROI/Incassi)
+      var moveToHistory = false;    // UI section placement: ONLY when allConcluded or hasCashout
       var potentialWin = hasOverride ? overrideVal : sumAlivePayout;
       var realizedReturn = 0;
 
       if (hasCashout) {
         sysStatus = 'cashout';
-        isSettled = true;
+        isOutcomeDecided = true;
+        moveToHistory = true;
         realizedReturn = cashoutVal;
       } else if (aliveColumns === 0) {
+        // Mathematically lost, €0 potential, but stays in "In Corso" until remainingCount === 0!
         sysStatus = 'lost';
-        isSettled = true;
+        isOutcomeDecided = true;
+        moveToHistory = allConcluded;
         potentialWin = 0;
         realizedReturn = 0;
       } else if (allConcluded) {
         var finalSysReturn = hasOverride ? overrideVal : sumAlivePayout;
-        isSettled = true;
+        isOutcomeDecided = true;
+        moveToHistory = true;
         realizedReturn = finalSysReturn;
         potentialWin = finalSysReturn;
         if (finalSysReturn >= stake - 0.005 && stake > 0) sysStatus = 'won';
@@ -2275,7 +2287,8 @@
         else sysStatus = 'lost';
       } else {
         sysStatus = 'active';
-        isSettled = false;
+        isOutcomeDecided = false;
+        moveToHistory = false;
       }
 
       return {
@@ -2295,12 +2308,15 @@
         halfLostCount: halfLostCount,
         liveCount: liveCount,
         pendingCount: pendingCount,
-        totalOdds: stake > 0 ? (sumAlivePayout / stake) : 0,
+        remainingCount: remainingCount,
+        allConcluded: allConcluded,
+        totalOdds: (aliveColumns > 0 && stake > 0) ? (sumAlivePayout / stake) : 0,
         bonusAmount: sumBonus,
         calculatedWin: sumAlivePayout,
         potentialWin: potentialWin,
         status: sysStatus,
-        isHistory: isSettled || Boolean(slip.archived),
+        isSettledOutcome: isOutcomeDecided || Boolean(slip.archived),
+        isHistory: moveToHistory || Boolean(slip.archived),
         realizedReturn: realizedReturn
       };
     }
@@ -2319,20 +2335,26 @@
     var effectiveMultiWin = (fullLostCount === 0 && hasOverride) ? overrideVal : calcMultiWin;
 
     var multiStatus = 'active'; // 'active' | 'won' | 'lost' | 'cashout'
-    var multiSettled = false;
+    var multiOutcomeDecided = false;
+    var multiMoveToHistory = false;
     var multiReturn = 0;
 
     if (hasCashout) {
       multiStatus = 'cashout';
-      multiSettled = true;
+      multiOutcomeDecided = true;
+      multiMoveToHistory = true;
       multiReturn = cashoutVal;
     } else if (fullLostCount >= 1) {
+      // Mathematically lost, €0 potential, stays in "In Corso" until all matches are flagged!
       multiStatus = 'lost';
-      multiSettled = true;
+      multiOutcomeDecided = true;
+      multiMoveToHistory = allConcluded;
+      effectiveMultiWin = 0;
       multiReturn = 0;
     } else if (allConcluded) {
       multiStatus = 'won';
-      multiSettled = true;
+      multiOutcomeDecided = true;
+      multiMoveToHistory = true;
       multiReturn = effectiveMultiWin;
     }
 
@@ -2353,12 +2375,15 @@
       halfLostCount: halfLostCount,
       liveCount: liveCount,
       pendingCount: pendingCount,
+      remainingCount: remainingCount,
+      allConcluded: allConcluded,
       totalOdds: totalOdds,
       bonusAmount: bonusAmount,
       calculatedWin: calcMultiWin,
       potentialWin: effectiveMultiWin,
       status: multiStatus,
-      isHistory: multiSettled || Boolean(slip.archived),
+      isSettledOutcome: multiOutcomeDecided || Boolean(slip.archived),
+      isHistory: multiMoveToHistory || Boolean(slip.archived),
       realizedReturn: multiReturn
     };
   }
@@ -2485,7 +2510,6 @@
     kpiOpen: false,          // Chiuso all'apertura per massimizzare lo spazio partite
     txListOpen: false,
     expandedSlips: {},
-    // Temporary UI state inside Import & Edit modals
     impDraft: { isSystem: false, systemSizes: [], manualOverrideMode: false },
     editDraft: { isSystem: false, systemSizes: [], matchCount: 0 }
   };
@@ -2592,9 +2616,9 @@
     document.getElementById('kpiChevron').classList.toggle('open', state.kpiOpen);
 
     var totalStakedAllTickets = 0;
-    var activeStaked = 0;
+    var activeAliveStaked = 0;
     var activePotential = 0;
-    var activeCount = 0;
+    var activeAliveCount = 0;
     var totalSettledReturns = 0;
     var totalSettledStaked = 0;
 
@@ -2602,11 +2626,18 @@
       var sl = state.slips[i];
       var m = computeSlipMetrics(sl);
       totalStakedAllTickets += sl.stake;
+
+      // Active potential ONLY counts slips that still have winning chance (status === 'active')
       if (!m.isHistory) {
-        activeCount++;
-        activeStaked += sl.stake;
-        activePotential += m.potentialWin;
-      } else {
+        if (m.status === 'active') {
+          activeAliveCount++;
+          activeAliveStaked += sl.stake;
+          activePotential += m.potentialWin;
+        }
+      }
+
+      // Profit/ROI & settled returns count decided outcomes (including a mathematically lost slip still in "In Corso")
+      if (m.isSettledOutcome) {
         totalSettledReturns += m.realizedReturn;
         totalSettledStaked += sl.stake;
       }
@@ -2641,7 +2672,7 @@
       'Init ' + fmtEur(initialBudget) + ' | +' + fmtEur(totalDeposits) + ' | -' + fmtEur(totalWithdrawals);
 
     document.getElementById('kpiActivePotential').textContent = fmtEur(activePotential);
-    document.getElementById('kpiActiveStaked').textContent = fmtEur(activeStaked) + ' puntati (' + activeCount + ')';
+    document.getElementById('kpiActiveStaked').textContent = fmtEur(activeAliveStaked) + ' puntati (' + activeAliveCount + ')';
 
     var profitEl = document.getElementById('kpiProfit');
     var roiEl = document.getElementById('kpiRoi');
@@ -2701,7 +2732,7 @@
     ws.innerHTML = state.section === 'active' ? buildActiveSectionHtml() : buildHistorySectionHtml();
   }
 
-  function buildMatchCardHtml(mt, slipId, slipTitle, isSystemSlip) {
+  function buildMatchCardHtml(mt, slipId, slipTitle, isSystemSlip, isDeadSlip) {
     var eff = getEffectiveOdds(mt);
     var showEff = (mt.status === 'half_won' || mt.status === 'push' || mt.status === 'half_lost');
     var effCls = 'odds-eff-badge' + (mt.status === 'push' ? ' push' : mt.status === 'half_lost' ? ' half-lost' : '');
@@ -2723,8 +2754,8 @@
       stHtml += '<button type="button" class="' + cls + '" onclick="BT.setMatchStatus(\'' + esc(slipId) + '\',\'' + esc(mt.id) + '\',\'' + st.id + '\')">' + st.label + '</button>';
     }
 
-    var tagCls = 'slip-tag' + (isSystemSlip ? ' sys' : '');
-    var tagIcon = isSystemSlip ? '🧩 ' : '🎫 ';
+    var tagCls = 'slip-tag' + (isDeadSlip ? ' dead' : isSystemSlip ? ' sys' : '');
+    var tagIcon = isDeadSlip ? '❌ ' : (isSystemSlip ? '🧩 ' : '🎫 ');
 
     return ''
       + '<article class="match-card st-' + esc(mt.status) + '">'
@@ -2763,10 +2794,19 @@
       + (m.status === 'lost' ? ' lost' : m.status === 'cashout' ? ' cashout' : m.status === 'partial' ? ' partial' : '');
 
     var pillHtml = '<span class="status-pill pill-active">🟢 In Corso</span>';
-    if (m.status === 'won') pillHtml = '<span class="status-pill pill-won">🏆 Vinta</span>';
-    else if (m.status === 'partial') pillHtml = '<span class="status-pill pill-partial">🧩 A Premio (Parz.)</span>';
-    else if (m.status === 'lost') pillHtml = '<span class="status-pill pill-lost">❌ Persa</span>';
-    else if (m.status === 'cashout') pillHtml = '<span class="status-pill pill-cashout">💰 Cash Out ' + fmtEur(slip.cashout) + '</span>';
+    if (m.status === 'won') {
+      pillHtml = '<span class="status-pill pill-won">🏆 Vinta</span>';
+    } else if (m.status === 'partial') {
+      pillHtml = '<span class="status-pill pill-partial">🧩 A Premio (Parz.)</span>';
+    } else if (m.status === 'lost') {
+      if (!m.isHistory && m.remainingCount > 0) {
+        pillHtml = '<span class="status-pill pill-lost">❌ PERSA · ' + m.remainingCount + ' da chiudere</span>';
+      } else {
+        pillHtml = '<span class="status-pill pill-lost">❌ Persa</span>';
+      }
+    } else if (m.status === 'cashout') {
+      pillHtml = '<span class="status-pill pill-cashout">💰 Cash Out ' + fmtEur(slip.cashout) + '</span>';
+    }
 
     var systemBadgeHtml = m.isSystem
       ? '<span class="status-pill pill-system">🧩 ' + esc(m.systemLabel) + ' (max ' + m.maxErrors + ' err.)</span>'
@@ -2778,7 +2818,7 @@
     if (!m.isHistory) {
       if (m.liveCount > 0) topRecordParts.push('🔴 ' + m.liveCount + ' live');
       if (m.pendingCount > 0) topRecordParts.push(m.pendingCount + ' attese');
-      if (m.isSystem && m.fullLostCount > 0) topRecordParts.push(m.fullLostCount + ' err.');
+      if (m.fullLostCount > 0) topRecordParts.push(m.fullLostCount + (m.isSystem ? ' err.' : ' perse'));
     } else {
       var unplayed = m.pendingCount + m.liveCount;
       if (unplayed > 0) topRecordParts.push(unplayed + ' non disp.');
@@ -2809,14 +2849,22 @@
 
     var box3Html = '';
     if (!m.isHistory) {
-      var activeSub = m.isSystem
-        ? (m.aliveColumns + '/' + m.totalColumns + ' col. vive')
-        : (m.wonCount + '/' + m.total + ' vinte');
-      box3Html = '<div class="metric-mini">'
-        + '<span class="lbl">Potenziale</span>'
-        + '<span class="val text-emerald">' + fmtEur(m.potentialWin) + '</span>'
-        + '<span class="sub">' + esc(activeSub) + '</span>'
-        + '</div>';
+      if (m.status === 'lost') {
+        box3Html = '<div class="metric-mini">'
+          + '<span class="lbl">Potenziale</span>'
+          + '<span class="val text-red strike">' + fmtEur(0) + '</span>'
+          + '<span class="sub">' + m.remainingCount + ' da chiudere</span>'
+          + '</div>';
+      } else {
+        var activeSub = m.isSystem
+          ? (m.aliveColumns + '/' + m.totalColumns + ' col. vive')
+          : (m.wonCount + '/' + m.total + ' vinte');
+        box3Html = '<div class="metric-mini">'
+          + '<span class="lbl">Potenziale</span>'
+          + '<span class="val text-emerald">' + fmtEur(m.potentialWin) + '</span>'
+          + '<span class="sub">' + esc(activeSub) + '</span>'
+          + '</div>';
+      }
     } else {
       var incassoValHtml = '';
       if (m.status === 'lost') {
@@ -2857,9 +2905,17 @@
 
     var bodyHtml = '';
     if (expanded) {
+      var isDeadActive = (!m.isHistory && m.status === 'lost');
       var cards = matchesToShow.length > 0
-        ? matchesToShow.map(function (mt) { return buildMatchCardHtml(mt, slip.id, '', m.isSystem); }).join('')
+        ? matchesToShow.map(function (mt) { return buildMatchCardHtml(mt, slip.id, '', m.isSystem, isDeadActive); }).join('')
         : '<div class="preview-box" style="text-align:center;color:var(--text-muted);">Nessuna partita visibile con i filtri attuali.</div>';
+
+      var helperBanner = '';
+      if (isHistoryView) {
+        helperBanner = '<div style="font-size:11px;color:#fcd34d;">💡 Rimetti una gara su Attesa/Live o annulla il Cash Out per riportare la schedina in "🟢 In Corso".</div>';
+      } else if (isDeadActive) {
+        helperBanner = '<div style="font-size:11px;color:#fca5a5;">📌 Schedina già persa (potenziale €0,00): resta in "🟢 In Corso" finché non esiti le ultime ' + m.remainingCount + ' gare.</div>';
+      }
 
       bodyHtml = ''
         + '<div class="slip-body">'
@@ -2869,7 +2925,7 @@
         +     '<button type="button" class="btn-secondary" onclick="BT.openEditSlipModal(\'' + esc(slip.id) + '\')">✏️ Modifica</button>'
         +     '<button type="button" class="btn-danger" onclick="BT.askDeleteSlip(\'' + esc(slip.id) + '\')">🗑️ Elimina</button>'
         +   '</div>'
-        +   (isHistoryView ? '<div style="font-size:11px;color:#fcd34d;">💡 Modifica qualsiasi esito o annulla il Cash Out: se la giocata torna attiva rientrerà subito in "🟢 In Corso".</div>' : '')
+        +   helperBanner
         +   cards
         + '</div>';
     }
@@ -2969,11 +3025,13 @@
       for (var s = 0; s < activeSlips.length; s++) {
         var sl = activeSlips[s];
         var slMetrics = computeSlipMetrics(sl);
+        var isDeadSlip = (slMetrics.status === 'lost');
         var badgeLabel = slMetrics.isSystem ? (sl.title + ' · ' + slMetrics.systemLabel.replace('SISTEMA ', '')) : sl.title;
+        if (isDeadSlip) badgeLabel += ' (Persa)';
         for (var k = 0; k < sl.matches.length; k++) {
           var mt = sl.matches[k];
           if (!matchPassesActiveFilters(mt, sl.title)) continue;
-          allItems.push({ match: mt, slipId: sl.id, slipTitle: badgeLabel, isSystem: slMetrics.isSystem });
+          allItems.push({ match: mt, slipId: sl.id, slipTitle: badgeLabel, isSystem: slMetrics.isSystem, isDeadSlip: isDeadSlip });
         }
       }
 
@@ -3001,7 +3059,7 @@
           var grp = groups[order[d]];
           bodyHtml += '<div class="day-group">'
             + '<div class="day-header"><span>📅 ' + esc(grp.label) + '</span><span class="text-emerald">' + grp.items.length + (grp.items.length === 1 ? ' partita' : ' partite') + '</span></div>'
-            + grp.items.map(function (it) { return buildMatchCardHtml(it.match, it.slipId, it.slipTitle, it.isSystem); }).join('')
+            + grp.items.map(function (it) { return buildMatchCardHtml(it.match, it.slipId, it.slipTitle, it.isSystem, it.isDeadSlip); }).join('')
             + '</div>';
         }
       }
@@ -3054,7 +3112,7 @@
       + '</div>';
 
     if (filtered.length === 0) {
-      return chips + '<div class="empty-state"><div class="empty-icon">🗂️</div><h2 class="empty-title">Nessuna schedina nello Storico</h2><p class="empty-desc">Le multiple e i sistemi conclusi vengono spostati qui automaticamente e restano sempre modificabili.</p></div>';
+      return chips + '<div class="empty-state"><div class="empty-icon">🗂️</div><h2 class="empty-title">Nessuna schedina nello Storico</h2><p class="empty-desc">Le multiple e i sistemi passano qui automaticamente una volta esitate tutte le partite (o con Cash Out) e restano sempre modificabili.</p></div>';
     }
 
     return chips + filtered.map(function (sl) { return buildSlipCardHtml(sl, true); }).join('');
@@ -3235,7 +3293,9 @@
       if (!before.isHistory && after.isHistory) {
         if (after.status === 'won') showToast('🏆 Giocata VINTA! (+' + fmtEur(after.realizedReturn) + ')');
         else if (after.status === 'partial') showToast('🧩 Sistema a Premio! Incasso ' + fmtEur(after.realizedReturn));
-        else if (after.status === 'lost') showToast('🗂️ Schedina Persa: spostata in Storico');
+        else if (after.status === 'lost') showToast('🗂️ Tutte le gare esitate: schedina spostata in Storico');
+      } else if (!after.isHistory && after.status === 'lost' && before.status !== 'lost') {
+        showToast('❌ Schedina persa (€0,00): resta In Corso per le ultime ' + after.remainingCount + ' gare');
       } else if (!after.isHistory && after.isSystem && newStatus === 'lost' && after.aliveColumns > 0) {
         showToast('🧩 Errore assorbito: ' + after.aliveColumns + '/' + after.totalColumns + ' colonne vive (' + fmtEur(after.potentialWin) + ')');
       } else if (before.isHistory && !after.isHistory) {
@@ -3487,7 +3547,7 @@
         document.getElementById('emAway').value = '';
         document.getElementById('emPick').value = '';
         document.getElementById('emMarket').value = '';
-        document.getElementById('emDate').value = 'Giov 10 Dic';
+        document.getElementById('emDate').value = 'Ven 11 Dic';
         document.getElementById('emTime').value = '21:00';
         document.getElementById('emOdds').value = '1.35';
         document.getElementById('emStatus').value = 'pending';
